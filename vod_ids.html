@@ -102,6 +102,7 @@
             overflow: hidden;
         }
 
+        /* TOP BAR */
         .top-bar {
             display: flex;
             align-items: center;
@@ -206,6 +207,7 @@
             transform: translateY(-1px);
         }
 
+        /* KATEGORİ ŞERİDİ */
         .m3u-categories-container {
             position: fixed;
             top: 58px;
@@ -269,6 +271,7 @@
             border-radius: 999px;
         }
 
+        /* ANA İÇERİK */
         .app-container {
             padding: 122px 16px 36px;
             max-width: 1240px;
@@ -322,6 +325,7 @@
             color: #fff;
         }
 
+        /* KANAL GRID — OKUNABİLİR UZUN İSİMLER */
         .card-grid {
             display: grid;
             gap: 12px;
@@ -437,6 +441,13 @@
             align-self: center;
         }
 
+        .card-badge.ext {
+            background: rgba(255, 190, 60, 0.16);
+            color: #ffd166;
+            border-color: rgba(255, 190, 60, 0.35);
+        }
+
+        /* 16:9 SİNEMA MODU IFRAME OYNATICI */
         .iframe-player-modal {
             position: fixed;
             inset: 0;
@@ -621,6 +632,7 @@
             max-width: none;
         }
 
+        /* BİLDİRİM TOAST */
         .notification {
             position: fixed;
             bottom: 20px;
@@ -706,7 +718,7 @@
                         <span id="iframeStatusText">Yayın yükleniyor...</span>
                         <button type="button" class="iframe-ext-cta" id="iframeFallbackBtn" style="display:none;">Yeni Sekmede Aç</button>
                     </div>
-                    <iframe id="playerFrame" referrerpolicy="no-referrer-when-downgrade" allowfullscreen allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe>
+                    <iframe id="playerFrame" allowfullscreen allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe>
                 </div>
             </div>
             <div class="iframe-player-footer">
@@ -806,235 +818,411 @@
             { group: "Selçuk", name: "beIN Sports 2 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcukbeinsports2" },
             { group: "Selçuk", name: "beIN Sports 3 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcukbeinsports3" },
             { group: "Selçuk", name: "beIN Sports 4 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcukbeinsports4" },
-            { group: "Selçuk", name: "beIN Sports 5 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcukbeinsports5" }
+            { group: "Selçuk", name: "beIN Sports 5 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcukbeinsports5" },
+            { group: "Selçuk", name: "beIN Sports Max 1 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcukbeinsportsmax1" },
+            { group: "Selçuk", name: "beIN Sports Max 2 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcukbeinsportsmax2" },
+            { group: "Selçuk", name: "S Sport 1 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcukssport" },
+            { group: "Selçuk", name: "S Sport 2 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcukssport2" },
+            { group: "Selçuk", name: "Smart Spor 1 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcuksmartspor" },
+            { group: "Selçuk", name: "Smart Spor 2 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcuksmartspor2" },
+            { group: "Selçuk", name: "Tivibu Spor 1 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktivibuspor1" },
+            { group: "Selçuk", name: "Tivibu Spor 2 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktivibuspor2" },
+            { group: "Selçuk", name: "Tivibu Spor 3 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktivibuspor3" },
+            { group: "Selçuk", name: "Tivibu Spor 4 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktivibuspor4" },
+            { group: "Selçuk", name: "S Sport Plus 1 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus1" },
+            { group: "Selçuk", name: "S Sport Plus 2 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus2" },
+            { group: "Selçuk", name: "S Sport Plus 3 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus3" },
+            { group: "Selçuk", name: "S Sport Plus 4 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus4" },
+            { group: "Selçuk", name: "S Sport Plus 5 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus5" },
+            { group: "Selçuk", name: "S Sport Plus 6 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus6" },
+            { group: "Selçuk", name: "S Sport Plus 7 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus7" },
+            { group: "Selçuk", name: "S Sport Plus 8 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus8" },
+            { group: "Selçuk", name: "S Sport Plus 9 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus9" },
+            { group: "Selçuk", name: "S Sport Plus 10 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus10" },
+            { group: "Selçuk", name: "Tabii Spor 1 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktabiispor1" },
+            { group: "Selçuk", name: "Tabii Spor 2 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktabiispor2" },
+            { group: "Selçuk", name: "Tabii Spor 3 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktabiispor3" },
+            { group: "Selçuk", name: "Tabii Spor 4 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktabiispor4" },
+            { group: "Selçuk", name: "Tabii Spor 5 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktabiispor5" },
+            { group: "Selçuk", name: "Tabii Spor 6 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktabiispor6" },
+            { group: "Selçuk", name: "Tabii Spor 7 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktabiispor7" },
+            { group: "Selçuk", name: "Tabii Spor 8 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktabiispor8" },
+
+            { group: "sporrtsonline", name: "HD11 TURKISH", url: "https://sporrtsonline.top/channels/hd/hd11.php" },
+            { group: "sporrtsonline", name: "HD1 ENGLISH", url: "https://sporrtsonline.top/channels/hd/hd1.php" },
+            { group: "sporrtsonline", name: "HD2 ENGLISH", url: "https://sporrtsonline.top/channels/hd/hd2.php" },
+            { group: "sporrtsonline", name: "HD3 GREEK", url: "https://sporrtsonline.top/channels/hd/hd3.php" },
+            { group: "sporrtsonline", name: "HD4 FRENCH", url: "https://sporrtsonline.top/channels/hd/hd4.php" },
+            { group: "sporrtsonline", name: "HD5 BULGARIAN", url: "https://sporrtsonline.top/channels/hd/hd5.php" },
+            { group: "sporrtsonline", name: "HD6 SPANISH", url: "https://sporrtsonline.top/channels/hd/hd6.php" },
+            { group: "sporrtsonline", name: "HD7 ITALIAN", url: "https://sporrtsonline.top/channels/hd/hd7.php" },
+            { group: "sporrtsonline", name: "HD8 ITALIAN", url: "https://sporrtsonline.top/channels/hd/hd8.php" },
+            { group: "sporrtsonline", name: "HD9 SERBIAN", url: "https://sporrtsonline.top/channels/hd/hd9.php" },
+            { group: "sporrtsonline", name: "HD10 SPANISH", url: "https://sporrtsonline.top/channels/hd/hd10.php" },
+            { group: "sporrtsonline", name: "SPORT TV1", url: "https://sporrtsonline.top/channels/pt/sporttv1.php" },
+            { group: "sporrtsonline", name: "SPORT TV2", url: "https://sporrtsonline.top/channels/pt/sporttv2.php" },
+            { group: "sporrtsonline", name: "SPORT TV3", url: "https://sporrtsonline.top/channels/pt/sporttv3.php" },
+            { group: "sporrtsonline", name: "SPORT TV4", url: "https://sporrtsonline.top/channels/pt/sporttv4.php" },
+            { group: "sporrtsonline", name: "SPORT TV5", url: "https://sporrtsonline.top/channels/pt/sporttv5.php" },
+            { group: "sporrtsonline", name: "BR1 BRAZILIAN", url: "https://sporrtsonline.top/channels/bra/br1.php" },
+            { group: "sporrtsonline", name: "BR2 BRAZILIAN", url: "https://sporrtsonline.top/channels/bra/br2.php" },
+            { group: "sporrtsonline", name: "BR3 BRAZILIAN", url: "https://sporrtsonline.top/channels/bra/br3.php" },
+            { group: "sporrtsonline", name: "BR4 BRAZILIAN", url: "https://sporrtsonline.top/channels/bra/br4.php" },
+            { group: "sporrtsonline", name: "BR5 BRAZILIAN", url: "https://sporrtsonline.top/channels/bra/br5.php" },
+            { group: "sporrtsonline", name: "BR6 BRAZILIAN", url: "https://sporrtsonline.top/channels/bra/br6.php" },
+            { group: "sporrtsonline", name: "ELEVEN 1", url: "https://sporrtsonline.top/channels/pt/eleven1.php" },
+            { group: "sporrtsonline", name: "ELEVEN 2", url: "https://sporrtsonline.top/channels/pt/eleven2.php" },
+            { group: "sporrtsonline", name: "ELEVEN 3", url: "https://sporrtsonline.top/channels/pt/eleven3.php" },
+
+            { group: "TR SPOR", name: "TABİİ SPOR", url: "https://www.tabii.com/en/watch/live/trt1?trackId=150002", embedBlocked: true },
+            { group: "TR SPOR", name: "TRT SPOR", url: "https://www.tabii.com/en/watch/live/trtspor?trackId=150022", embedBlocked: true },
+            { group: "TR SPOR", name: "TRT SPOR*", url: "https://www.tabii.com/tr/watch/live/trtsporyildiz?trackId=150028", embedBlocked: true },
+            { group: "TR SPOR", name: "HT SPOR", url: "https://www.canlitv.diy/ht-spor-1" },
+            { group: "TR SPOR", name: "A SPOR", url: "https://www.canlitv.diy/aspor-canli-izle" },
+            { group: "TR SPOR", name: "TV 100", url: "https://www.canlitv.diy/tv-100" },
+            { group: "TR SPOR", name: "A HABER", url: "https://www.canlitv.diy/a-haber-canli-izle" },
+
+            { group: "ULUSAL", name: "TRT 1", url: "https://www.tabii.com/tr/watch/live/trt1?trackId=150005", embedBlocked: true },
+            { group: "ULUSAL", name: "ATV", url: "https://www.atv.com.tr/canli-yayin", embedBlocked: true },
+            { group: "ULUSAL", name: "KANAL D", url: "https://www.kanald.com.tr/canli-yayin", embedBlocked: true },
+            { group: "ULUSAL", name: "SHOW TV", url: "https://www.showtv.com.tr/canli-yayin", embedBlocked: true },
+            { group: "ULUSAL", name: "NOW TV", url: "https://www.nowtv.com.tr/canli-yayin", embedBlocked: true },
+            { group: "ULUSAL", name: "NOW TV (Alt)", url: "https://www.canlitv.diy/now-tv-canli-yayin" },
+            { group: "ULUSAL", name: "STAR TV", url: "https://puhutv.com/star-tv-canli-yayin", embedBlocked: true },
+            { group: "ULUSAL", name: "STAR TV (Alt)", url: "https://www.canlitv.diy/star-tv-canli" },
+            { group: "ULUSAL", name: "TV 8", url: "https://www.tv8.com.tr/canli-yayin", embedBlocked: true },
+            { group: "ULUSAL", name: "TV 8 (Alt)", url: "https://www.canlitv.diy/tv8-izle-4" },
+            { group: "ULUSAL", name: "TV 85", url: "https://www.tv8bucuk.com/tv8-5-canli-yayin", embedBlocked: true },
+            { group: "ULUSAL", name: "BEYAZ TV", url: "https://blog.canlitvizle.tv/beyaz-tv" },
+            { group: "ULUSAL", name: "BEYAZ TV (Alt)", url: "https://www.canlitv.diy/beyaz-tv" },
+            { group: "ULUSAL", name: "A2", url: "https://www.atv.com.tr/a2tv/canli-yayin", embedBlocked: true },
+            { group: "ULUSAL", name: "A2 (Alt)", url: "https://www.canlitv.diy/canli-a2-izle" },
+            { group: "ULUSAL", name: "TeVE 2", url: "https://www.teve2.com.tr/canli-yayin", embedBlocked: true },
+            { group: "ULUSAL", name: "Düzce Tv", url: "https://www.canlitv.diy/duzce-tv" },
+
+            { group: "CATCAST", name: "Kemal Sunal 1", url: "https://catcast.tv/player/50433" },
+            { group: "CATCAST", name: "Kemal Sunal 2", url: "https://catcast.tv/player/50432" },
+            { group: "CATCAST", name: "Kemal Sunal 3", url: "https://catcast.tv/player/50563" },
+            { group: "CATCAST", name: "Kemal Sunal 4", url: "https://catcast.tv/player/48695" },
+            { group: "CATCAST", name: "Şener Şen", url: "https://catcast.tv/player/50564" },
+            { group: "CATCAST", name: "PREMIUM 1", url: "https://catcast.tv/player/50732" },
+            { group: "CATCAST", name: "PREMIUM 2", url: "https://catcast.tv/player/50740" },
+            { group: "CATCAST", name: "PREMIUM 3", url: "https://catcast.tv/player/50955" },
+            { group: "CATCAST", name: "PREMIUM 4", url: "https://catcast.tv/player/50960" },
+            { group: "CATCAST", name: "PREMIUM 5", url: "https://catcast.tv/player/50961" },
+            { group: "CATCAST", name: "PREMIUM 6", url: "https://catcast.tv/player/51036" },
+            { group: "CATCAST", name: "Action", url: "https://catcast.tv/player/50341" },
+            { group: "CATCAST", name: "Action 2", url: "https://catcast.tv/player/50534" },
+            { group: "CATCAST", name: "Action 3", url: "https://catcast.tv/player/50554" },
+            { group: "CATCAST", name: "ALICE 1", url: "https://catcast.tv/player/50675" },
+            { group: "CATCAST", name: "ALICE 2", url: "https://catcast.tv/player/50676" },
+            { group: "CATCAST", name: "ALICE 3", url: "https://catcast.tv/player/50677" },
+            { group: "CATCAST", name: "ANTONIO BANDERAS", url: "https://catcast.tv/player/50726" },
+            { group: "CATCAST", name: "BOYKA", url: "https://catcast.tv/player/50718" },
+            { group: "CATCAST", name: "BRUS LEE", url: "https://catcast.tv/player/50734" },
+            { group: "CATCAST", name: "CEHENNEM MELEKLERI", url: "https://catcast.tv/player/50678" },
+            { group: "CATCAST", name: "Hızlı ve Öfkeli 1", url: "https://catcast.tv/player/50715" },
+            { group: "CATCAST", name: "Hızlı ve Öfkeli 2", url: "https://catcast.tv/player/50716" },
+            { group: "CATCAST", name: "GODZILLA", url: "https://catcast.tv/player/50749" },
+            { group: "CATCAST", name: "ÖRUMCEK ADAM", url: "https://catcast.tv/player/50782" },
+            { group: "CATCAST", name: "IP MAN", url: "https://catcast.tv/player/50754" },
+            { group: "CATCAST", name: "JET LEE", url: "https://catcast.tv/player/50750" },
+            { group: "CATCAST", name: "John Wick", url: "https://catcast.tv/player/50520" },
+            { group: "CATCAST", name: "John Wick 2", url: "https://catcast.tv/player/50733" },
+            { group: "CATCAST", name: "MARVEL", url: "https://catcast.tv/player/50783" },
+            { group: "CATCAST", name: "MARVEL 2", url: "https://catcast.tv/player/50784" },
+            { group: "CATCAST", name: "MARVEL 3", url: "https://catcast.tv/player/50785" },
+            { group: "CATCAST", name: "MARVEL 4", url: "https://catcast.tv/player/50943" },
+            { group: "CATCAST", name: "MARVEL 5", url: "https://catcast.tv/player/50944" },
+            { group: "CATCAST", name: "MARVEL 6", url: "https://catcast.tv/player/50945" },
+            { group: "CATCAST", name: "MATRIX", url: "https://catcast.tv/player/50680" },
+            { group: "CATCAST", name: "MORTAL COMBAT", url: "https://catcast.tv/player/50722" },
+            { group: "CATCAST", name: "Ölüm Yarışı", url: "https://catcast.tv/player/50691" },
+            { group: "CATCAST", name: "RAMBO", url: "https://catcast.tv/player/50690" },
+            { group: "CATCAST", name: "ROCKY", url: "https://catcast.tv/player/50714" },
+            { group: "CATCAST", name: "Steven Seagal", url: "https://catcast.tv/player/50730" },
+            { group: "CATCAST", name: "TERMINATOR", url: "https://catcast.tv/player/50738" },
+            { group: "CATCAST", name: "TRANSFORMER 1", url: "https://catcast.tv/player/50723" },
+            { group: "CATCAST", name: "TRANSFORMER 2", url: "https://catcast.tv/player/50724" },
+            { group: "CATCAST", name: "Universal", url: "https://catcast.tv/player/50953" },
+            { group: "CATCAST", name: "VAN DAMME", url: "https://catcast.tv/player/50713" },
+            { group: "CATCAST", name: "VAN DAMME 2", url: "https://catcast.tv/player/50739" },
+            { group: "CATCAST", name: "BOLLYWOOD 2", url: "https://catcast.tv/player/50786" },
+            { group: "CATCAST", name: "YIRTICI 2", url: "https://catcast.tv/player/50948" },
+            { group: "CATCAST", name: "TURKIYE", url: "https://catcast.tv/player/50471" },
+            { group: "CATCAST", name: "Hint Filmleri", url: "https://catcast.tv/player/50392" },
+            { group: "CATCAST", name: "Hint Filmleri 2", url: "https://catcast.tv/player/50892" },
+            { group: "CATCAST", name: "Hint Filmleri 3", url: "https://catcast.tv/player/50893" },
+            { group: "CATCAST", name: "Hint Filmleri 4", url: "https://catcast.tv/player/50894" },
+            { group: "CATCAST", name: "Hint Filmleri 5", url: "https://catcast.tv/player/50895" },
+            { group: "CATCAST", name: "Hint Filmleri 6", url: "https://catcast.tv/player/50897" },
+            { group: "CATCAST", name: "AZFilm", url: "https://catcast.tv/player/50366" },
+            { group: "CATCAST", name: "AzFilm 2", url: "https://catcast.tv/player/50373" },
+            { group: "CATCAST", name: "Azerbaycan Film", url: "https://catcast.tv/player/50370" },
+            { group: "CATCAST", name: "Azerbaycan-2", url: "https://catcast.tv/player/50917" },
+            { group: "CATCAST", name: "Aze Dublaj 2", url: "https://catcast.tv/player/50881" },
+            { group: "CATCAST", name: "Aze Dublaj 3", url: "https://catcast.tv/player/50885" },
+            { group: "CATCAST", name: "Aze Dublaj 4", url: "https://catcast.tv/player/50889" },
+            { group: "CATCAST", name: "Aze Dublaj 5", url: "https://catcast.tv/player/50891" },
+            { group: "CATCAST", name: "Aze Dublaj 6", url: "https://catcast.tv/player/50923" },
+            { group: "CATCAST", name: "Aze Dublaj 7", url: "https://catcast.tv/player/50924" },
+            { group: "CATCAST", name: "Aze Dublaj 8", url: "https://catcast.tv/player/50926" },
+            { group: "CATCAST", name: "Aze Dublaj 9", url: "https://catcast.tv/player/50928" },
+            { group: "CATCAST", name: "Aze Dublaj 10", url: "https://catcast.tv/player/50929" }
         ];
 
-        const themes = ["dark-theme", "blue-theme", "green-theme", "light-theme"];
-        let themeIndex = 0;
-        let activeGroup = "ALL";
-        let currentChannel = null;
-        let iframeTimeout = null;
-        let toastTimeout = null;
+        let currentCategory = 'TÜMÜ';
+        let searchQuery = '';
+        let selectedChannel = null;
+        const themes = ['dark-theme', 'blue-theme', 'green-theme', 'light-theme'];
+        let currentThemeIdx = 0;
 
-        const categoryContainer = document.getElementById("categoryContainer");
-        const channelGrid = document.getElementById("channelGrid");
-        const activeCategoryTitle = document.getElementById("activeCategoryTitle");
-        const channelCount = document.getElementById("channelCount");
-        const searchInput = document.getElementById("searchInput");
-        const clearSearchBtn = document.getElementById("clearSearchBtn");
-        const themeToggleBtn = document.getElementById("themeToggleBtn");
+        const categoryContainer = document.getElementById('categoryContainer');
+        const channelGrid = document.getElementById('channelGrid');
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        const activeCategoryTitle = document.getElementById('activeCategoryTitle');
+        const channelCount = document.getElementById('channelCount');
 
-        const modal = document.getElementById("iframePlayerModal");
-        const playerBox = document.getElementById("iframePlayerBox");
-        const playerFrame = document.getElementById("playerFrame");
-        const iframeLoading = document.getElementById("iframeLoading");
-        const iframeSpinner = document.getElementById("iframeSpinner");
-        const iframeStatusText = document.getElementById("iframeStatusText");
-        const iframeFallbackBtn = document.getElementById("iframeFallbackBtn");
-        const iframePlayerTitle = document.getElementById("iframePlayerTitle");
-        const iframeUrlText = document.getElementById("iframeUrlText");
+        const iframePlayerModal = document.getElementById('iframePlayerModal');
+        const iframePlayerBox = document.getElementById('iframePlayerBox');
+        const iframePlayerTitle = document.getElementById('iframePlayerTitle');
+        const iframeReloadBtn = document.getElementById('iframeReloadBtn');
+        const iframeCopyBtn = document.getElementById('iframeCopyBtn');
+        const iframeExtBtn = document.getElementById('iframeExtBtn');
+        const iframeFullscreenBtn = document.getElementById('iframeFullscreenBtn');
+        const iframeCloseBtn = document.getElementById('iframeCloseBtn');
+        const iframeLoading = document.getElementById('iframeLoading');
+        const iframeSpinner = document.getElementById('iframeSpinner');
+        const iframeStatusText = document.getElementById('iframeStatusText');
+        const iframeFallbackBtn = document.getElementById('iframeFallbackBtn');
+        const playerFrame = document.getElementById('playerFrame');
+        const iframeUrlText = document.getElementById('iframeUrlText');
+        const notification = document.getElementById('notification');
+        const notificationText = document.getElementById('notificationText');
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
 
-        function showToast(msg) {
-            const el = document.getElementById("notification");
-            const text = document.getElementById("notificationText");
-            text.textContent = msg;
-            el.classList.add("show");
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => el.classList.remove("show"), 2600);
+        let toastTimer = null;
+        let loadTimeout = null;
+
+        function showNotification(msg) {
+            notificationText.textContent = msg;
+            notification.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => notification.classList.remove('show'), 2400);
+        }
+
+        function applyTheme(idx) {
+            currentThemeIdx = ((idx % themes.length) + themes.length) % themes.length;
+            document.body.className = themes[currentThemeIdx];
+            try { localStorage.setItem('tv_theme_idx', String(currentThemeIdx)); } catch (_) {}
+        }
+
+        function getFilteredChannels() {
+            const q = searchQuery.trim().toLocaleLowerCase('tr');
+            return channels.filter(ch => {
+                const groupOk = currentCategory === 'TÜMÜ' || ch.group === currentCategory;
+                const searchOk = !q ||
+                    ch.name.toLocaleLowerCase('tr').includes(q) ||
+                    ch.group.toLocaleLowerCase('tr').includes(q);
+                return groupOk && searchOk;
+            });
         }
 
         function renderCategories() {
-            const groups = [...new Set(channels.map(c => c.group))];
-            const chips = [
-                { id: "ALL", label: "TÜM KANALLAR", count: channels.length },
-                ...groups.map(g => ({
-                    id: g,
-                    label: g,
-                    count: channels.filter(c => c.group === g).length
-                }))
-            ];
+            const counts = new Map();
+            for (const ch of channels) {
+                counts.set(ch.group, (counts.get(ch.group) || 0) + 1);
+            }
 
-            categoryContainer.innerHTML = chips.map(chip => `
-                <button type="button" class="m3u-category-chip ${activeGroup === chip.id ? "active" : ""}" data-group="${chip.id}">
-                    <span>${chip.label}</span>
-                    <span class="chip-count">${chip.count}</span>
-                </button>
-            `).join("");
+            const groups = ['TÜMÜ', ...counts.keys()];
+            categoryContainer.innerHTML = '';
 
-            categoryContainer.querySelectorAll(".m3u-category-chip").forEach(btn => {
-                btn.addEventListener("click", () => {
-                    activeGroup = btn.dataset.group;
+            for (const group of groups) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'm3u-category-chip' + (group === currentCategory ? ' active' : '');
+                const total = group === 'TÜMÜ' ? channels.length : counts.get(group);
+                btn.innerHTML = `<span>${group}</span><span class="chip-count">${total}</span>`;
+                btn.addEventListener('click', () => {
+                    currentCategory = group;
                     renderCategories();
                     renderChannels();
                 });
-            });
+                categoryContainer.appendChild(btn);
+            }
+        }
+
+        function getGroupIcon(group) {
+            if (group === 'CATCAST') return 'fa-film';
+            if (group === 'ULUSAL') return 'fa-tv';
+            return 'fa-trophy';
         }
 
         function renderChannels() {
-            const q = searchInput.value.trim().toLowerCase();
-            clearSearchBtn.style.display = q ? "block" : "none";
+            const list = getFilteredChannels();
+            activeCategoryTitle.textContent = currentCategory;
+            channelCount.textContent = `(${list.length})`;
+            channelGrid.innerHTML = '';
 
-            const filtered = channels.filter(ch => {
-                const groupMatch = activeGroup === "ALL" || ch.group === activeGroup;
-                const queryMatch = !q ||
-                    ch.name.toLowerCase().includes(q) ||
-                    ch.group.toLowerCase().includes(q);
-                return groupMatch && queryMatch;
-            });
-
-            activeCategoryTitle.textContent = activeGroup === "ALL" ? "TÜM KANALLAR" : activeGroup;
-            channelCount.textContent = `(${filtered.length})`;
-
-            if (!filtered.length) {
-                channelGrid.innerHTML = `<div style="grid-column:1/-1;padding:28px;text-align:center;color:var(--text2);">Eşleşen kanal bulunamadı.</div>`;
+            if (!list.length) {
+                channelGrid.innerHTML = '<div style="grid-column:1/-1;color:var(--text2);padding:18px;">Eşleşen kanal bulunamadı.</div>';
                 return;
             }
 
-            channelGrid.innerHTML = filtered.map((ch, idx) => `
-                <div class="cat-card" data-index="${idx}">
-                    <div class="card-icon"><i class="fas fa-tv"></i></div>
+            for (const ch of list) {
+                const card = document.createElement('div');
+                card.className = 'cat-card';
+                card.title = `${ch.name} — ${ch.group}`;
+                const badgeClass = ch.embedBlocked ? 'card-badge ext' : 'card-badge';
+                const badgeText = ch.embedBlocked ? 'SEKME' : 'WEB';
+                card.innerHTML = `
+                    <div class="card-icon"><i class="fas ${getGroupIcon(ch.group)}"></i></div>
                     <div class="card-body">
-                        <div class="card-name">${escapeHtml(ch.name)}</div>
-                        <div class="card-sub">${escapeHtml(ch.group)}</div>
+                        <div class="card-name">${ch.name}</div>
+                        <div class="card-sub">${ch.group}</div>
                     </div>
-                    <span class="card-badge">16:9</span>
-                </div>
-            `).join("");
-
-            channelGrid.querySelectorAll(".cat-card").forEach((card, idx) => {
-                card.addEventListener("click", () => openIframePlayer(filtered[idx]));
-            });
+                    <span class="${badgeClass}">${badgeText}</span>
+                `;
+                card.addEventListener('click', () => openPlayer(ch));
+                channelGrid.appendChild(card);
+            }
         }
 
-        function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;");
+        function finishLoading() {
+            clearTimeout(loadTimeout);
+            iframeLoading.classList.add('hidden');
         }
 
-        function openIframePlayer(channel) {
-            currentChannel = channel;
-            iframePlayerTitle.textContent = `${channel.group} - ${channel.name}`;
-            iframeUrlText.textContent = channel.url;
+        function openPlayer(ch) {
+            selectedChannel = ch;
+            iframePlayerTitle.textContent = `${ch.group} — ${ch.name}`;
+            iframeUrlText.textContent = ch.url;
+            iframePlayerModal.classList.add('show');
+            document.body.classList.add('modal-open');
+            clearTimeout(loadTimeout);
 
-            iframeLoading.classList.remove("hidden");
-            iframeSpinner.style.display = "inline-block";
-            iframeFallbackBtn.style.display = "none";
-            iframeStatusText.textContent = "Yayın yükleniyor...";
+            if (ch.embedBlocked) {
+                playerFrame.src = 'about:blank';
+                iframeLoading.classList.remove('hidden');
+                iframeSpinner.style.display = 'none';
+                iframeStatusText.textContent = 'Bu yayın iFrame içinde açılmayabilir.';
+                iframeFallbackBtn.style.display = 'inline-block';
+                return;
+            }
 
-            modal.classList.add("show");
-            document.body.classList.add("modal-open");
+            iframeSpinner.style.display = 'inline-block';
+            iframeFallbackBtn.style.display = 'none';
+            iframeStatusText.textContent = 'Yayın yükleniyor...';
+            iframeLoading.classList.remove('hidden');
 
-            loadIframeUrl(channel.url);
-        }
-
-        function loadIframeUrl(url) {
-            clearTimeout(iframeTimeout);
-            playerFrame.src = "about:blank";
-
+            playerFrame.src = 'about:blank';
             requestAnimationFrame(() => {
-                playerFrame.src = url;
+                playerFrame.src = ch.url;
             });
 
-            iframeTimeout = setTimeout(() => {
-                iframeSpinner.style.display = "none";
-                iframeStatusText.textContent = "Kaynak iframe içinde engellenmiş veya yanıt vermiyor olabilir.";
-                iframeFallbackBtn.style.display = "inline-block";
+            loadTimeout = setTimeout(() => {
+                iframeSpinner.style.display = 'none';
+                iframeStatusText.textContent = 'Yükleme uzun sürdü veya iframe engellendi.';
+                iframeFallbackBtn.style.display = 'inline-block';
             }, 6000);
         }
 
-        playerFrame.addEventListener("load", () => {
-            if (playerFrame.src === "about:blank") return;
-            clearTimeout(iframeTimeout);
-            iframeLoading.classList.add("hidden");
-        });
-
-        function closeIframePlayer() {
-            clearTimeout(iframeTimeout);
+        function closePlayer() {
             if (document.fullscreenElement) {
                 document.exitFullscreen().catch(() => {});
             }
-            playerBox.classList.remove("fake-fullscreen");
-            playerFrame.src = "about:blank";
-            modal.classList.remove("show");
-            document.body.classList.remove("modal-open");
-            currentChannel = null;
+            iframePlayerBox.classList.remove('fake-fullscreen');
+            iframePlayerModal.classList.remove('show');
+            document.body.classList.remove('modal-open');
+            clearTimeout(loadTimeout);
+            playerFrame.src = 'about:blank';
+            selectedChannel = null;
         }
 
-        document.getElementById("iframeCloseBtn").addEventListener("click", closeIframePlayer);
-        modal.addEventListener("click", (e) => {
-            if (e.target === modal) closeIframePlayer();
-        });
-
-        document.getElementById("iframeReloadBtn").addEventListener("click", () => {
-            if (!currentChannel) return;
-            iframeLoading.classList.remove("hidden");
-            iframeSpinner.style.display = "inline-block";
-            iframeFallbackBtn.style.display = "none";
-            iframeStatusText.textContent = "Yayın yenileniyor...";
-            loadIframeUrl(currentChannel.url);
-        });
-
-        document.getElementById("iframeCopyBtn").addEventListener("click", async () => {
-            if (!currentChannel) return;
-            try {
-                await navigator.clipboard.writeText(currentChannel.url);
-                showToast("Yayın linki kopyalandı.");
-            } catch {
-                showToast("Link kopyalanamadı.");
+        playerFrame.addEventListener('load', () => {
+            if (playerFrame.src && playerFrame.src !== 'about:blank') {
+                finishLoading();
             }
         });
 
-        function openExternal() {
-            if (!currentChannel) return;
-            window.open(currentChannel.url, "_blank", "noopener,noreferrer");
-        }
+        iframeFallbackBtn.addEventListener('click', () => {
+            if (!selectedChannel) return;
+            window.open(selectedChannel.url, '_blank', 'noopener,noreferrer');
+        });
 
-        document.getElementById("iframeExtBtn").addEventListener("click", openExternal);
-        iframeFallbackBtn.addEventListener("click", openExternal);
+        iframeReloadBtn.addEventListener('click', () => {
+            if (!selectedChannel) return;
+            openPlayer(selectedChannel);
+            showNotification('Yayın yenileniyor...');
+        });
 
-        document.getElementById("iframeFullscreenBtn").addEventListener("click", async () => {
+        iframeCopyBtn.addEventListener('click', async () => {
+            if (!selectedChannel) return;
             try {
-                if (!document.fullscreenElement && playerBox.requestFullscreen) {
-                    await playerBox.requestFullscreen();
-                } else if (document.fullscreenElement) {
-                    await document.exitFullscreen();
-                } else {
-                    playerBox.classList.toggle("fake-fullscreen");
+                await navigator.clipboard.writeText(selectedChannel.url);
+                showNotification('Bağlantı kopyalandı.');
+            } catch (_) {
+                showNotification('Kopyalama başarısız.');
+            }
+        });
+
+        iframeExtBtn.addEventListener('click', () => {
+            if (!selectedChannel) return;
+            window.open(selectedChannel.url, '_blank', 'noopener,noreferrer');
+        });
+
+        iframeFullscreenBtn.addEventListener('click', async () => {
+            try {
+                if (!document.fullscreenElement && iframePlayerBox.requestFullscreen) {
+                    await iframePlayerBox.requestFullscreen();
+                    return;
                 }
-            } catch {
-                playerBox.classList.toggle("fake-fullscreen");
+            } catch (_) {}
+            iframePlayerBox.classList.toggle('fake-fullscreen');
+        });
+
+        iframeCloseBtn.addEventListener('click', closePlayer);
+        iframePlayerModal.addEventListener('click', (e) => {
+            if (e.target === iframePlayerModal) closePlayer();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && iframePlayerModal.classList.contains('show')) {
+                closePlayer();
             }
         });
 
-        document.addEventListener("keydown", (e) => {
-            if (e.key === "Escape" && modal.classList.contains("show")) {
-                closeIframePlayer();
-            }
-        });
-
-        searchInput.addEventListener("input", renderChannels);
-        clearSearchBtn.addEventListener("click", () => {
-            searchInput.value = "";
+        searchInput.addEventListener('input', () => {
+            searchQuery = searchInput.value;
+            clearSearchBtn.style.display = searchQuery ? 'block' : 'none';
             renderChannels();
         });
 
-        themeToggleBtn.addEventListener("click", () => {
-            document.body.classList.remove(...themes);
-            themeIndex = (themeIndex + 1) % themes.length;
-            document.body.classList.add(themes[themeIndex]);
-            showToast(`Tema: ${themes[themeIndex]}`);
+        clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            searchQuery = '';
+            clearSearchBtn.style.display = 'none';
+            renderChannels();
         });
 
-        document.querySelectorAll(".lt-btn").forEach(btn => {
-            btn.addEventListener("click", () => {
-                document.querySelectorAll(".lt-btn").forEach(b => b.classList.remove("active"));
-                btn.classList.add("active");
+        themeToggleBtn.addEventListener('click', () => {
+            applyTheme(currentThemeIdx + 1);
+            showNotification(`Tema: ${themes[currentThemeIdx].replace('-theme', '')}`);
+        });
+
+        document.querySelectorAll('.lt-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.lt-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
                 channelGrid.className = `card-grid ${btn.dataset.layout}`;
             });
         });
+
+        try {
+            const saved = Number(localStorage.getItem('tv_theme_idx'));
+            if (!Number.isNaN(saved)) applyTheme(saved);
+        } catch (_) {}
 
         renderCategories();
         renderChannels();
