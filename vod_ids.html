@@ -76,8 +76,17 @@
             --primary-light: hsl(146, 66%, 62%);
         }
 
-        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        body, button, input { font-family: 'Poppins', sans-serif; }
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, button, input {
+            font-family: 'Poppins', sans-serif;
+        }
+
         body {
             background: var(--bg-glow), var(--bg);
             background-attachment: fixed;
@@ -88,89 +97,303 @@
         }
 
         .top-bar {
-            display: flex; align-items: center; justify-content: space-between;
-            padding: 10px 18px; position: fixed; top: 0; left: 0; width: 100%; z-index: 1000;
-            background: var(--surface); backdrop-filter: blur(14px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 18px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            background: var(--surface);
+            backdrop-filter: blur(14px);
             box-shadow: 0 1px 0 var(--card-border), 0 8px 24px rgba(0, 0, 0, 0.22);
-            height: 58px; gap: 12px;
+            height: 58px;
+            gap: 12px;
         }
+
         .app-logo {
-            font-size: 1.32rem; font-weight: 800; letter-spacing: 0.8px;
-            background: var(--primary-gradient); -webkit-background-clip: text; background-clip: text;
-            color: transparent; flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px;
+            font-size: 1.32rem;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
         }
-        .app-logo i { -webkit-text-fill-color: var(--primary); font-size: 1.12rem; }
+
+        .app-logo i {
+            -webkit-text-fill-color: var(--primary);
+            font-size: 1.12rem;
+        }
+
         .search-wrap {
-            flex: 1; max-width: 440px; display: flex; align-items: center;
-            background: var(--surface2); border: 1px solid var(--card-border);
-            border-radius: 24px; padding: 0 14px;
+            flex: 1;
+            max-width: 440px;
+            display: flex;
+            align-items: center;
+            background: var(--surface2);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 0 14px;
         }
-        .search-wrap i { color: var(--text2); font-size: 0.9rem; }
+
+        .search-wrap i {
+            color: var(--text2);
+            font-size: 0.9rem;
+        }
+
         #searchInput {
-            flex: 1; background: transparent; border: none; color: var(--text);
-            padding: 8px 10px; font-size: 0.85rem; outline: none; min-width: 0;
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text);
+            padding: 8px 10px;
+            font-size: 0.85rem;
+            outline: none;
+            min-width: 0;
         }
-        .clear-btn { background: none; border: none; color: var(--text2); cursor: pointer; font-size: 0.95rem; display: none; }
+
+        .clear-btn {
+            background: none;
+            border: none;
+            color: var(--text2);
+            cursor: pointer;
+            font-size: 0.95rem;
+            display: none;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
         .ctrl-btn {
-            background: var(--surface2); border: 1px solid var(--card-border); color: var(--text);
-            width: 38px; height: 38px; border-radius: 11px; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
+            background: var(--surface2);
+            border: 1px solid var(--card-border);
+            color: var(--text);
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .m3u-categories-container {
-            position: fixed; top: 58px; left: 0; width: 100%;
-            background: var(--surface); backdrop-filter: blur(14px); z-index: 999;
-            padding: 10px 16px; overflow-x: auto; white-space: nowrap;
+            position: fixed;
+            top: 58px;
+            left: 0;
+            width: 100%;
+            background: var(--surface);
+            backdrop-filter: blur(14px);
+            z-index: 999;
+            padding: 10px 16px;
+            overflow-x: auto;
+            white-space: nowrap;
             border-bottom: 1px solid var(--card-border);
         }
-        .m3u-categories-scroll { display: flex; gap: 8px; }
-        .m3u-category-chip {
-            background: var(--surface2); border: 1px solid var(--card-border); color: var(--text);
-            padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
-            cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+
+        .m3u-categories-scroll {
+            display: flex;
+            gap: 8px;
         }
-        .m3u-category-chip.active { background: var(--primary-gradient); color: #fff; border-color: transparent; }
-        .chip-count { font-size: 0.72rem; font-weight: 700; background: rgba(255, 255, 255, 0.16); padding: 1px 7px; border-radius: 999px; }
 
-        .app-container { padding: 122px 16px 36px; max-width: 1240px; margin: 0 auto; }
-        .section-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 12px; }
-        .category-title { font-size: 1.08rem; font-weight: 700; border-left: 4px solid var(--primary); padding-left: 12px; }
-        .item-count { font-size: 0.82rem; color: var(--text2); font-weight: 500; }
-        .layout-btns { display: flex; gap: 6px; }
-        .lt-btn { background: var(--surface2); border: 1px solid var(--card-border); border-radius: 9px; padding: 7px 11px; cursor: pointer; color: var(--text2); }
-        .lt-btn.active, .lt-btn:hover { background: var(--primary-gradient); border-color: transparent; color: #fff; }
+        .m3u-category-chip {
+            background: var(--surface2);
+            border: 1px solid var(--card-border);
+            color: var(--text);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
 
-        .card-grid { display: grid; gap: 12px; }
-        .card-grid.layout-auto { grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); }
-        .card-grid.layout-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .card-grid.layout-list { grid-template-columns: 1fr; }
+        .m3u-category-chip.active {
+            background: var(--primary-gradient);
+            color: #fff;
+            border-color: transparent;
+        }
+
+        .chip-count {
+            font-size: 0.72rem;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.16);
+            padding: 1px 7px;
+            border-radius: 999px;
+        }
+
+        .app-container {
+            padding: 122px 16px 36px;
+            max-width: 1240px;
+            margin: 0 auto;
+        }
+
+        .section-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            gap: 12px;
+        }
+
+        .category-title {
+            font-size: 1.08rem;
+            font-weight: 700;
+            border-left: 4px solid var(--primary);
+            padding-left: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .item-count {
+            font-size: 0.82rem;
+            color: var(--text2);
+            font-weight: 500;
+        }
+
+        .layout-btns {
+            display: flex;
+            gap: 6px;
+        }
+
+        .lt-btn {
+            background: var(--surface2);
+            border: 1px solid var(--card-border);
+            border-radius: 9px;
+            padding: 7px 11px;
+            cursor: pointer;
+            color: var(--text2);
+        }
+
+        .lt-btn.active, .lt-btn:hover {
+            background: var(--primary-gradient);
+            border-color: transparent;
+            color: #fff;
+        }
+
+        .card-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .card-grid.layout-auto {
+            grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+        }
+
+        .card-grid.layout-2 {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .card-grid.layout-list {
+            grid-template-columns: 1fr;
+        }
 
         .cat-card {
-            background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-md);
-            padding: 13px 14px; cursor: pointer; box-shadow: var(--card-shadow);
-            display: flex; align-items: flex-start; gap: 12px; min-height: 74px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-md);
+            padding: 13px 14px;
+            cursor: pointer;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            min-height: 74px;
         }
-        .cat-card:hover { border-color: var(--card-border-hover); box-shadow: var(--card-shadow-hover); }
+
+        .cat-card:hover {
+            border-color: var(--card-border-hover);
+            box-shadow: var(--card-shadow-hover);
+        }
+
         .card-icon {
-            width: 42px; height: 42px; border-radius: 12px; background: var(--primary-gradient);
-            display: flex; align-items: center; justify-content: center; color: #fff; flex-shrink: 0;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--primary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            flex-shrink: 0;
         }
-        .card-body { flex: 1; min-width: 0; }
-        .card-name { font-size: 0.89rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
-        .card-sub { margin-top: 4px; font-size: 0.72rem; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .card-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .card-name {
+            font-size: 0.89rem;
+            font-weight: 700;
+            line-height: 1.3;
+            overflow-wrap: anywhere;
+        }
+
+        .card-sub {
+            margin-top: 4px;
+            font-size: 0.72rem;
+            color: var(--text2);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
         .card-badge {
-            font-size: 0.64rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;
-            background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--primary-light);
-            border: 1px solid var(--card-border); flex-shrink: 0; align-self: center;
+            font-size: 0.64rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--primary) 18%, transparent);
+            color: var(--primary-light);
+            border: 1px solid var(--card-border);
+            flex-shrink: 0;
+            align-self: center;
+        }
+
+        .card-badge.ext {
+            background: rgba(255, 190, 60, 0.16);
+            color: #ffd166;
+            border-color: rgba(255, 190, 60, 0.35);
         }
 
         .notification {
-            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(120%);
-            background: var(--surface); color: var(--text); padding: 10px 18px; border-radius: var(--radius-md);
-            border: 1px solid var(--primary); z-index: 4000; display: flex; align-items: center; gap: 10px;
-            font-size: 0.85rem; opacity: 0; transition: all 0.3s ease;
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(120%);
+            background: var(--surface);
+            color: var(--text);
+            padding: 10px 18px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--primary);
+            z-index: 4000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            opacity: 0;
+            transition: all 0.3s ease;
         }
-        .notification.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+        .notification.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
 
         @media (max-width: 600px) {
             .app-logo span { display: none; }
@@ -179,6 +402,7 @@
     </style>
 </head>
 <body class="dark-theme">
+
     <header class="top-bar">
         <div class="app-logo"><i class="fas fa-satellite-dish"></i><span>CANLI TV</span></div>
         <div class="search-wrap">
@@ -207,6 +431,7 @@
                 <button class="lt-btn" data-layout="layout-list" title="Liste"><i class="fas fa-list"></i></button>
             </div>
         </div>
+
         <div class="card-grid layout-auto" id="channelGrid"></div>
     </main>
 
@@ -300,23 +525,158 @@
             { group: "Selçuk", name: "beIN Sports 1 HD (Alt)", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcukbeinsports1" },
             { group: "Selçuk", name: "beIN Sports 2 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcukbeinsports2" },
             { group: "Selçuk", name: "beIN Sports 3 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcukbeinsports3" },
+            { group: "Selçuk", name: "beIN Sports 4 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcukbeinsports4" },
+            { group: "Selçuk", name: "beIN Sports 5 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcukbeinsports5" },
+            { group: "Selçuk", name: "beIN Sports Max 1 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcukbeinsportsmax1" },
+            { group: "Selçuk", name: "beIN Sports Max 2 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcukbeinsportsmax2" },
+            { group: "Selçuk", name: "S Sport 1 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcukssport" },
+            { group: "Selçuk", name: "S Sport 2 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcukssport2" },
+            { group: "Selçuk", name: "Smart Spor 1 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcuksmartspor" },
+            { group: "Selçuk", name: "Smart Spor 2 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcuksmartspor2" },
+            { group: "Selçuk", name: "Tivibu Spor 1 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktivibuspor1" },
+            { group: "Selçuk", name: "Tivibu Spor 2 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktivibuspor2" },
+            { group: "Selçuk", name: "Tivibu Spor 3 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktivibuspor3" },
+            { group: "Selçuk", name: "Tivibu Spor 4 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktivibuspor4" },
+            { group: "Selçuk", name: "S Sport Plus 1 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus1" },
+            { group: "Selçuk", name: "S Sport Plus 2 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus2" },
+            { group: "Selçuk", name: "S Sport Plus 3 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus3" },
+            { group: "Selçuk", name: "S Sport Plus 4 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus4" },
+            { group: "Selçuk", name: "S Sport Plus 5 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus5" },
+            { group: "Selçuk", name: "S Sport Plus 6 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus6" },
+            { group: "Selçuk", name: "S Sport Plus 7 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus7" },
+            { group: "Selçuk", name: "S Sport Plus 8 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus8" },
+            { group: "Selçuk", name: "S Sport Plus 9 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus9" },
+            { group: "Selçuk", name: "S Sport Plus 10 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus10" },
+            { group: "Selçuk", name: "Tabii Spor 1 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktabiispor1" },
+            { group: "Selçuk", name: "Tabii Spor 2 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktabiispor2" },
+            { group: "Selçuk", name: "Tabii Spor 3 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktabiispor3" },
+            { group: "Selçuk", name: "Tabii Spor 4 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktabiispor4" },
+            { group: "Selçuk", name: "Tabii Spor 5 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktabiispor5" },
+            { group: "Selçuk", name: "Tabii Spor 6 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktabiispor6" },
+            { group: "Selçuk", name: "Tabii Spor 7 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktabiispor7" },
+            { group: "Selçuk", name: "Tabii Spor 8 HD", url: "https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktabiispor8" },
 
-            { group: "TR SPOR", name: "TABİİ SPOR", url: "https://www.tabii.com/en/watch/live/trt1?trackId=150002" },
-            { group: "TR SPOR", name: "TRT SPOR", url: "https://www.tabii.com/en/watch/live/trtspor?trackId=150022" },
+            { group: "sporrtsonline", name: "HD11 TURKISH", url: "https://sporrtsonline.top/channels/hd/hd11.php" },
+            { group: "sporrtsonline", name: "HD1 ENGLISH", url: "https://sporrtsonline.top/channels/hd/hd1.php" },
+            { group: "sporrtsonline", name: "HD2 ENGLISH", url: "https://sporrtsonline.top/channels/hd/hd2.php" },
+            { group: "sporrtsonline", name: "HD3 GREEK", url: "https://sporrtsonline.top/channels/hd/hd3.php" },
+            { group: "sporrtsonline", name: "HD4 FRENCH", url: "https://sporrtsonline.top/channels/hd/hd4.php" },
+            { group: "sporrtsonline", name: "HD5 BULGARIAN", url: "https://sporrtsonline.top/channels/hd/hd5.php" },
+            { group: "sporrtsonline", name: "HD6 SPANISH", url: "https://sporrtsonline.top/channels/hd/hd6.php" },
+            { group: "sporrtsonline", name: "HD7 ITALIAN", url: "https://sporrtsonline.top/channels/hd/hd7.php" },
+            { group: "sporrtsonline", name: "HD8 ITALIAN", url: "https://sporrtsonline.top/channels/hd/hd8.php" },
+            { group: "sporrtsonline", name: "HD9 SERBIAN", url: "https://sporrtsonline.top/channels/hd/hd9.php" },
+            { group: "sporrtsonline", name: "HD10 SPANISH", url: "https://sporrtsonline.top/channels/hd/hd10.php" },
+            { group: "sporrtsonline", name: "SPORT TV1", url: "https://sporrtsonline.top/channels/pt/sporttv1.php" },
+            { group: "sporrtsonline", name: "SPORT TV2", url: "https://sporrtsonline.top/channels/pt/sporttv2.php" },
+            { group: "sporrtsonline", name: "SPORT TV3", url: "https://sporrtsonline.top/channels/pt/sporttv3.php" },
+            { group: "sporrtsonline", name: "SPORT TV4", url: "https://sporrtsonline.top/channels/pt/sporttv4.php" },
+            { group: "sporrtsonline", name: "SPORT TV5", url: "https://sporrtsonline.top/channels/pt/sporttv5.php" },
+            { group: "sporrtsonline", name: "BR1 BRAZILIAN", url: "https://sporrtsonline.top/channels/bra/br1.php" },
+            { group: "sporrtsonline", name: "BR2 BRAZILIAN", url: "https://sporrtsonline.top/channels/bra/br2.php" },
+            { group: "sporrtsonline", name: "BR3 BRAZILIAN", url: "https://sporrtsonline.top/channels/bra/br3.php" },
+            { group: "sporrtsonline", name: "BR4 BRAZILIAN", url: "https://sporrtsonline.top/channels/bra/br4.php" },
+            { group: "sporrtsonline", name: "BR5 BRAZILIAN", url: "https://sporrtsonline.top/channels/bra/br5.php" },
+            { group: "sporrtsonline", name: "BR6 BRAZILIAN", url: "https://sporrtsonline.top/channels/bra/br6.php" },
+            { group: "sporrtsonline", name: "ELEVEN 1", url: "https://sporrtsonline.top/channels/pt/eleven1.php" },
+            { group: "sporrtsonline", name: "ELEVEN 2", url: "https://sporrtsonline.top/channels/pt/eleven2.php" },
+            { group: "sporrtsonline", name: "ELEVEN 3", url: "https://sporrtsonline.top/channels/pt/eleven3.php" },
+
+            { group: "TR SPOR", name: "TABİİ SPOR", url: "https://www.tabii.com/en/watch/live/trt1?trackId=150002", embedBlocked: true },
+            { group: "TR SPOR", name: "TRT SPOR", url: "https://www.tabii.com/en/watch/live/trtspor?trackId=150022", embedBlocked: true },
+            { group: "TR SPOR", name: "TRT SPOR*", url: "https://www.tabii.com/tr/watch/live/trtsporyildiz?trackId=150028", embedBlocked: true },
             { group: "TR SPOR", name: "HT SPOR", url: "https://www.canlitv.diy/ht-spor-1" },
             { group: "TR SPOR", name: "A SPOR", url: "https://www.canlitv.diy/aspor-canli-izle" },
+            { group: "TR SPOR", name: "TV 100", url: "https://www.canlitv.diy/tv-100" },
+            { group: "TR SPOR", name: "A HABER", url: "https://www.canlitv.diy/a-haber-canli-izle" },
 
-            { group: "ULUSAL", name: "TRT 1", url: "https://www.tabii.com/tr/watch/live/trt1?trackId=150005" },
-            { group: "ULUSAL", name: "ATV", url: "https://www.atv.com.tr/canli-yayin" },
-            { group: "ULUSAL", name: "KANAL D", url: "https://www.kanald.com.tr/canli-yayin" },
-            { group: "ULUSAL", name: "SHOW TV", url: "https://www.showtv.com.tr/canli-yayin" },
-            { group: "ULUSAL", name: "NOW TV", url: "https://www.nowtv.com.tr/canli-yayin" },
-            { group: "ULUSAL", name: "STAR TV", url: "https://puhutv.com/star-tv-canli-yayin" },
-            { group: "ULUSAL", name: "TV 8", url: "https://www.tv8.com.tr/canli-yayin" },
+            { group: "ULUSAL", name: "TRT 1", url: "https://www.tabii.com/tr/watch/live/trt1?trackId=150005", embedBlocked: true },
+            { group: "ULUSAL", name: "ATV", url: "https://www.atv.com.tr/canli-yayin", embedBlocked: true },
+            { group: "ULUSAL", name: "KANAL D", url: "https://www.kanald.com.tr/canli-yayin", embedBlocked: true },
+            { group: "ULUSAL", name: "SHOW TV", url: "https://www.showtv.com.tr/canli-yayin", embedBlocked: true },
+            { group: "ULUSAL", name: "NOW TV", url: "https://www.nowtv.com.tr/canli-yayin", embedBlocked: true },
+            { group: "ULUSAL", name: "NOW TV (Alt)", url: "https://www.canlitv.diy/now-tv-canli-yayin" },
+            { group: "ULUSAL", name: "STAR TV", url: "https://puhutv.com/star-tv-canli-yayin", embedBlocked: true },
+            { group: "ULUSAL", name: "STAR TV (Alt)", url: "https://www.canlitv.diy/star-tv-canli" },
+            { group: "ULUSAL", name: "TV 8", url: "https://www.tv8.com.tr/canli-yayin", embedBlocked: true },
+            { group: "ULUSAL", name: "TV 8 (Alt)", url: "https://www.canlitv.diy/tv8-izle-4" },
+            { group: "ULUSAL", name: "TV 85", url: "https://www.tv8bucuk.com/tv8-5-canli-yayin", embedBlocked: true },
+            { group: "ULUSAL", name: "BEYAZ TV", url: "https://blog.canlitvizle.tv/beyaz-tv" },
+            { group: "ULUSAL", name: "BEYAZ TV (Alt)", url: "https://www.canlitv.diy/beyaz-tv" },
+            { group: "ULUSAL", name: "A2", url: "https://www.atv.com.tr/a2tv/canli-yayin", embedBlocked: true },
+            { group: "ULUSAL", name: "A2 (Alt)", url: "https://www.canlitv.diy/canli-a2-izle" },
+            { group: "ULUSAL", name: "TeVE 2", url: "https://www.teve2.com.tr/canli-yayin", embedBlocked: true },
+            { group: "ULUSAL", name: "Düzce Tv", url: "https://www.canlitv.diy/duzce-tv" },
 
-            { group: "CATCAST", name: "Aze Dublaj 9", url: "https://catcast.tv/player/50928" },
             { group: "CATCAST", name: "Kemal Sunal 1", url: "https://catcast.tv/player/50433" },
-            { group: "CATCAST", name: "PREMIUM 1", url: "https://catcast.tv/player/50732" }
+            { group: "CATCAST", name: "Kemal Sunal 2", url: "https://catcast.tv/player/50432" },
+            { group: "CATCAST", name: "Kemal Sunal 3", url: "https://catcast.tv/player/50563" },
+            { group: "CATCAST", name: "Kemal Sunal 4", url: "https://catcast.tv/player/48695" },
+            { group: "CATCAST", name: "Şener Şen", url: "https://catcast.tv/player/50564" },
+            { group: "CATCAST", name: "PREMIUM 1", url: "https://catcast.tv/player/50732" },
+            { group: "CATCAST", name: "PREMIUM 2", url: "https://catcast.tv/player/50740" },
+            { group: "CATCAST", name: "PREMIUM 3", url: "https://catcast.tv/player/50955" },
+            { group: "CATCAST", name: "PREMIUM 4", url: "https://catcast.tv/player/50960" },
+            { group: "CATCAST", name: "PREMIUM 5", url: "https://catcast.tv/player/50961" },
+            { group: "CATCAST", name: "PREMIUM 6", url: "https://catcast.tv/player/51036" },
+            { group: "CATCAST", name: "Action", url: "https://catcast.tv/player/50341" },
+            { group: "CATCAST", name: "Action 2", url: "https://catcast.tv/player/50534" },
+            { group: "CATCAST", name: "Action 3", url: "https://catcast.tv/player/50554" },
+            { group: "CATCAST", name: "ALICE 1", url: "https://catcast.tv/player/50675" },
+            { group: "CATCAST", name: "ALICE 2", url: "https://catcast.tv/player/50676" },
+            { group: "CATCAST", name: "ALICE 3", url: "https://catcast.tv/player/50677" },
+            { group: "CATCAST", name: "ANTONIO BANDERAS", url: "https://catcast.tv/player/50726" },
+            { group: "CATCAST", name: "BOYKA", url: "https://catcast.tv/player/50718" },
+            { group: "CATCAST", name: "BRUS LEE", url: "https://catcast.tv/player/50734" },
+            { group: "CATCAST", name: "CEHENNEM MELEKLERI", url: "https://catcast.tv/player/50678" },
+            { group: "CATCAST", name: "Hızlı ve Öfkeli 1", url: "https://catcast.tv/player/50715" },
+            { group: "CATCAST", name: "Hızlı ve Öfkeli 2", url: "https://catcast.tv/player/50716" },
+            { group: "CATCAST", name: "GODZILLA", url: "https://catcast.tv/player/50749" },
+            { group: "CATCAST", name: "ÖRUMCEK ADAM", url: "https://catcast.tv/player/50782" },
+            { group: "CATCAST", name: "IP MAN", url: "https://catcast.tv/player/50754" },
+            { group: "CATCAST", name: "JET LEE", url: "https://catcast.tv/player/50750" },
+            { group: "CATCAST", name: "John Wick", url: "https://catcast.tv/player/50520" },
+            { group: "CATCAST", name: "John Wick 2", url: "https://catcast.tv/player/50733" },
+            { group: "CATCAST", name: "MARVEL", url: "https://catcast.tv/player/50783" },
+            { group: "CATCAST", name: "MARVEL 2", url: "https://catcast.tv/player/50784" },
+            { group: "CATCAST", name: "MARVEL 3", url: "https://catcast.tv/player/50785" },
+            { group: "CATCAST", name: "MARVEL 4", url: "https://catcast.tv/player/50943" },
+            { group: "CATCAST", name: "MARVEL 5", url: "https://catcast.tv/player/50944" },
+            { group: "CATCAST", name: "MARVEL 6", url: "https://catcast.tv/player/50945" },
+            { group: "CATCAST", name: "MATRIX", url: "https://catcast.tv/player/50680" },
+            { group: "CATCAST", name: "MORTAL COMBAT", url: "https://catcast.tv/player/50722" },
+            { group: "CATCAST", name: "Ölüm Yarışı", url: "https://catcast.tv/player/50691" },
+            { group: "CATCAST", name: "RAMBO", url: "https://catcast.tv/player/50690" },
+            { group: "CATCAST", name: "ROCKY", url: "https://catcast.tv/player/50714" },
+            { group: "CATCAST", name: "Steven Seagal", url: "https://catcast.tv/player/50730" },
+            { group: "CATCAST", name: "TERMINATOR", url: "https://catcast.tv/player/50738" },
+            { group: "CATCAST", name: "TRANSFORMER 1", url: "https://catcast.tv/player/50723" },
+            { group: "CATCAST", name: "TRANSFORMER 2", url: "https://catcast.tv/player/50724" },
+            { group: "CATCAST", name: "Universal", url: "https://catcast.tv/player/50953" },
+            { group: "CATCAST", name: "VAN DAMME", url: "https://catcast.tv/player/50713" },
+            { group: "CATCAST", name: "VAN DAMME 2", url: "https://catcast.tv/player/50739" },
+            { group: "CATCAST", name: "BOLLYWOOD 2", url: "https://catcast.tv/player/50786" },
+            { group: "CATCAST", name: "YIRTICI 2", url: "https://catcast.tv/player/50948" },
+            { group: "CATCAST", name: "TURKIYE", url: "https://catcast.tv/player/50471" },
+            { group: "CATCAST", name: "Hint Filmleri", url: "https://catcast.tv/player/50392" },
+            { group: "CATCAST", name: "Hint Filmleri 2", url: "https://catcast.tv/player/50892" },
+            { group: "CATCAST", name: "Hint Filmleri 3", url: "https://catcast.tv/player/50893" },
+            { group: "CATCAST", name: "Hint Filmleri 4", url: "https://catcast.tv/player/50894" },
+            { group: "CATCAST", name: "Hint Filmleri 5", url: "https://catcast.tv/player/50895" },
+            { group: "CATCAST", name: "Hint Filmleri 6", url: "https://catcast.tv/player/50897" },
+            { group: "CATCAST", name: "AZFilm", url: "https://catcast.tv/player/50366" },
+            { group: "CATCAST", name: "AzFilm 2", url: "https://catcast.tv/player/50373" },
+            { group: "CATCAST", name: "Azerbaycan Film", url: "https://catcast.tv/player/50370" },
+            { group: "CATCAST", name: "Azerbaycan-2", url: "https://catcast.tv/player/50917" },
+            { group: "CATCAST", name: "Aze Dublaj 2", url: "https://catcast.tv/player/50881" },
+            { group: "CATCAST", name: "Aze Dublaj 3", url: "https://catcast.tv/player/50885" },
+            { group: "CATCAST", name: "Aze Dublaj 4", url: "https://catcast.tv/player/50889" },
+            { group: "CATCAST", name: "Aze Dublaj 5", url: "https://catcast.tv/player/50891" },
+            { group: "CATCAST", name: "Aze Dublaj 6", url: "https://catcast.tv/player/50923" },
+            { group: "CATCAST", name: "Aze Dublaj 7", url: "https://catcast.tv/player/50924" },
+            { group: "CATCAST", name: "Aze Dublaj 8", url: "https://catcast.tv/player/50926" },
+            { group: "CATCAST", name: "Aze Dublaj 9", url: "https://catcast.tv/player/50928" },
+            { group: "CATCAST", name: "Aze Dublaj 10", url: "https://catcast.tv/player/50929" }
         ];
 
         let currentCategory = 'TÜMÜ';
@@ -365,6 +725,7 @@
             for (const ch of channels) {
                 counts.set(ch.group, (counts.get(ch.group) || 0) + 1);
             }
+
             const groups = ['TÜMÜ', ...counts.keys()];
             categoryContainer.innerHTML = '';
 
@@ -390,6 +751,12 @@
         }
 
         function openChannelDirect(ch) {
+            if (ch.url.includes('catcast.tv')) {
+                showNotification(`${ch.name} tarayıcıda açılıyor...`);
+                const cleanUrl = ch.url.replace(/^https?:\/\//i, '');
+                window.location.href = `intent://${cleanUrl}#Intent;scheme=https;action=android.intent.action.VIEW;end`;
+                return;
+            }
             showNotification(`${ch.name} açılıyor...`);
             window.location.href = ch.url;
         }
@@ -409,13 +776,16 @@
                 const card = document.createElement('div');
                 card.className = 'cat-card';
                 card.title = `${ch.name} — ${ch.group}`;
+                const isExternal = ch.url.includes('catcast.tv') || ch.embedBlocked;
+                const badgeClass = isExternal ? 'card-badge ext' : 'card-badge';
+                const badgeText = ch.url.includes('catcast.tv') ? 'TARAYICI' : (ch.embedBlocked ? 'SEKME' : 'WEB');
                 card.innerHTML = `
                     <div class="card-icon"><i class="fas ${getGroupIcon(ch.group)}"></i></div>
                     <div class="card-body">
                         <div class="card-name">${ch.name}</div>
                         <div class="card-sub">${ch.group}</div>
                     </div>
-                    <span class="card-badge">AÇ</span>
+                    <span class="${badgeClass}">${badgeText}</span>
                 `;
                 card.addEventListener('click', () => openChannelDirect(ch));
                 channelGrid.appendChild(card);
