@@ -225,30 +225,47 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  max-height: 46vh;
+  overflow-y: auto;
 }
 
-.tools-box details summary {
-  cursor: pointer;
-  font-size: 0.82rem;
-  color: var(--text-muted);
-  user-select: none;
+.add-panel {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-panel);
+  padding: 9px 10px;
+}
+
+.add-panel-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin: 0 0 7px;
 }
 
 .add-form {
   display: flex;
   flex-direction: column;
   gap: 7px;
-  margin-top: 8px;
 }
 
 .add-form input,
-.add-form select {
+.add-form select,
+.add-form textarea {
   padding: 7px 10px;
   border-radius: 6px;
   border: 1px solid var(--border);
   background: var(--bg-main);
   color: var(--text-main);
-  font-size: 0.83rem;
+  font-size: 0.82rem;
+  font-family: inherit;
+}
+
+.add-form textarea {
+  min-height: 76px;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.76rem;
 }
 
 .btn-primary,
@@ -414,7 +431,8 @@ iframe.embed-frame {
   }
   .sidebar {
     width: 100%;
-    height: 46vh;
+    height: auto;
+    max-height: 62vh;
     border-right: none;
     border-bottom: 1px solid var(--border);
   }
@@ -443,13 +461,8 @@ iframe.embed-frame {
   <div id="channelList" class="channel-list"></div>
 
   <div class="tools-box">
-    <button class="btn-secondary" type="button" onclick="document.getElementById('m3uFileInput').click()">
-      .M3U / .M3U8 Dosyası Yükle
-    </button>
-    <input id="m3uFileInput" type="file" accept=".m3u,.m3u8,text/plain" class="hidden" onchange="handleM3UFile(event)">
-
-    <details>
-      <summary>+ Manuel Kanal Ekle (iFrame / HLS)</summary>
+    <div class="add-panel">
+      <div class="add-panel-title">+ Kanal Ekle</div>
       <form class="add-form" onsubmit="addCustomChannel(event)">
         <input id="newName" type="text" placeholder="Kanal Adı" required>
         <input id="newUrl" type="url" placeholder="https://..." required>
@@ -461,7 +474,20 @@ iframe.embed-frame {
         </select>
         <button class="btn-primary" type="submit">Listeye Ekle</button>
       </form>
+    </div>
+
+    <details class="add-panel">
+      <summary class="add-panel-title" style="cursor:pointer;margin:0;">Toplu M3U / Satır Yapıştır</summary>
+      <form class="add-form" style="margin-top:7px;" onsubmit="addBulkChannels(event)">
+        <textarea id="bulkM3UInput" placeholder="#EXTINF:-1 group-title=&quot;Grup&quot;,Kanal Adı&#10;https://..."></textarea>
+        <button class="btn-secondary" type="submit">Toplu Ekle</button>
+      </form>
     </details>
+
+    <button class="btn-secondary" type="button" onclick="document.getElementById('m3uFileInput').click()">
+      .M3U / .M3U8 Dosyası Yükle
+    </button>
+    <input id="m3uFileInput" type="file" accept=".m3u,.m3u8,text/plain" class="hidden" onchange="handleM3UFile(event)">
   </div>
 </aside>
 
@@ -1247,340 +1273,223 @@ https://catcast.tv/player/50929
 </script>
 
 <script>
-const STORAGE_FAVS = 'canlitv_m3u_favs_v1';
-const STORAGE_CUSTOM = 'canlitv_m3u_custom_v1';
+const STORAGE_KEYS = {
+  CUSTOM: "canlitv_custom_channels_v1",
+  FAVS: "canlitv_favs_v1"
+};
 
-function parseM3U(m3uText, sourceTag = 'M3U') {
-  const lines = m3uText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  const items = [];
-  let pendingMeta = null;
-
-  for (const line of lines) {
-    if (line.startsWith('#EXTINF:')) {
-      const groupMatch = line.match(/group-title="([^"]*)"/i);
-      const commaIdx = line.indexOf(',');
-      const name = (commaIdx !== -1 ? line.slice(commaIdx + 1) : 'İsimsiz Kanal').trim();
-      const group = (groupMatch && groupMatch[1].trim()) ? groupMatch[1].trim() : sourceTag;
-      pendingMeta = { name, group };
-    } else if (!line.startsWith('#') && pendingMeta) {
-      items.push({
-        id: `${pendingMeta.group}__${pendingMeta.name}__${items.length}`,
-        name: pendingMeta.name,
-        group: pendingMeta.group,
-        url: line,
-        type: 'auto',
-        custom: false
-      });
-      pendingMeta = null;
-    }
-  }
-  return items;
-}
-
-const baseChannels = parseM3U(document.getElementById('rawM3U').textContent, 'Genel');
-let customChannels = JSON.parse(localStorage.getItem(STORAGE_CUSTOM) || '[]');
-let favorites = JSON.parse(localStorage.getItem(STORAGE_FAVS) || '[]');
-
-let currentFilter = 'all';
-let searchQuery = '';
-let activeChannel = null;
+let channels = [];
+let favorites = new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.FAVS) || "[]"));
+let activeGroup = "Tümü";
+let searchQuery = "";
+let currentChannel = null;
 let hlsInstance = null;
 
-const player = document.getElementById('tvPlayer');
-const embedFrame = document.getElementById('embedFrame');
-const emptyState = document.getElementById('emptyState');
-const channelListEl = document.getElementById('channelList');
-const groupTabsEl = document.getElementById('groupTabs');
-const qualitySelect = document.getElementById('qualitySelect');
-const extLinkBtn = document.getElementById('extLinkBtn');
+function initApp() {
+  const rawM3U = document.getElementById("rawM3U")?.textContent || "";
+  const parsedDefault = parseM3U(rawM3U, false);
+  const savedCustom = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM) || "[]");
 
-function getAllChannels() {
-  return [...baseChannels, ...customChannels];
+  channels = [...parsedDefault, ...savedCustom];
+  renderTabs();
+  renderChannels();
 }
 
-function detectType(ch) {
-  if (ch.type && ch.type !== 'auto') return ch.type;
-  return ch.url.toLowerCase().includes('.m3u8') ? 'hls' : 'iframe';
+function parseM3U(text, isCustom = false) {
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const result = [];
+  let meta = null;
+
+  for (const line of lines) {
+    if (line.startsWith("#EXTINF:")) {
+      const groupMatch = line.match(/group-title="([^"]*)"/i);
+      const group = groupMatch && groupMatch[1].trim() ? groupMatch[1].trim() : "Genel";
+
+      const commaIdx = line.indexOf(",");
+      let name = commaIdx !== -1
+        ? line.slice(commaIdx + 1).trim()
+        : line.replace(/^#EXTINF:[^\s"]*(?:\s+[\w-]+="[^"]*")*/i, "").trim();
+
+      meta = { name: name || "İsimsiz Kanal", group };
+    } else if (!line.startsWith("#") && /^https?:\/\//i.test(line)) {
+      const name = meta ? meta.name : "Yayın " + (result.length + 1);
+      const group = meta ? meta.group : "Genel";
+      result.push({
+        id: btoa(unescape(encodeURIComponent(`${group}|${name}|${line}`))).slice(0, 24),
+        name,
+        group,
+        url: line,
+        type: detectStreamType(line),
+        isCustom
+      });
+      meta = null;
+    }
+  }
+  return result;
 }
 
-function setStatus(text, state = '') {
-  const badge = document.getElementById('statusBadge');
-  badge.textContent = text;
-  badge.className = 'status-pill ' + state;
+function detectStreamType(url) {
+  try {
+    const parsed = new URL(url);
+    if (/\.m3u8($|\?)/i.test(parsed.pathname)) {
+      return "hls";
+    }
+  } catch (_) {}
+  return "iframe";
 }
 
-function renderGroupTabs() {
-  const all = getAllChannels();
-  const uniqueGroups = [...new Set(all.map(c => c.group || 'Genel'))];
+function renderTabs() {
+  const tabsEl = document.getElementById("groupTabs");
+  const groups = ["Tümü", "Favoriler", ...new Set(channels.map(c => c.group))];
 
-  const tabs = [
-    { key: 'all', label: 'Tümü' },
-    { key: 'fav', label: '★ Favoriler' },
-    ...uniqueGroups.map(g => ({ key: g, label: g }))
-  ];
+  tabsEl.innerHTML = groups.map(g => `
+    <button class="tab-btn ${activeGroup === g ? "active" : ""}" onclick="selectGroup('${escapeHtml(g)}')">
+      ${escapeHtml(g)}
+    </button>
+  `).join("");
+}
 
-  groupTabsEl.innerHTML = '';
-  tabs.forEach(t => {
-    const btn = document.createElement('button');
-    btn.className = 'tab-btn' + (currentFilter === t.key ? ' active' : '');
-    btn.textContent = t.label;
-    btn.onclick = () => {
-      currentFilter = t.key;
-      renderGroupTabs();
-      renderChannels();
-    };
-    groupTabsEl.appendChild(btn);
-  });
+function selectGroup(group) {
+  activeGroup = group;
+  renderTabs();
+  renderChannels();
 }
 
 function renderChannels() {
-  const all = getAllChannels();
-  const q = searchQuery.trim().toLowerCase();
+  const listEl = document.getElementById("channelList");
+  const countEl = document.getElementById("channelCount");
+  const q = searchQuery.toLowerCase();
 
-  const filtered = all.filter(ch => {
+  const filtered = channels.filter(ch => {
+    const matchesGroup =
+      activeGroup === "Tümü" ||
+      (activeGroup === "Favoriler" && favorites.has(ch.id)) ||
+      ch.group === activeGroup;
+
     const matchesSearch =
       !q ||
       ch.name.toLowerCase().includes(q) ||
-      (ch.group || '').toLowerCase().includes(q);
-    if (!matchesSearch) return false;
-    if (currentFilter === 'fav') return favorites.includes(ch.id);
-    if (currentFilter === 'all') return true;
-    return ch.group === currentFilter;
+      ch.group.toLowerCase().includes(q);
+
+    return matchesGroup && matchesSearch;
   });
 
-  document.getElementById('channelCount').textContent = `${filtered.length} kanal`;
-  channelListEl.innerHTML = '';
+  countEl.textContent = `${filtered.length} kanal`;
 
-  if (filtered.length === 0) {
-    channelListEl.innerHTML = '<div style="color:var(--text-muted);font-size:0.85rem;padding:12px 0;">Eşleşen kanal bulunamadı.</div>';
+  if (!filtered.length) {
+    listEl.innerHTML = `<p style="color:var(--text-muted);font-size:0.85rem;">Eşleşen kanal bulunamadı.</p>`;
     return;
   }
 
-  const grouped = new Map();
-  filtered.forEach(ch => {
-    const g = ch.group || 'Genel';
-    if (!grouped.has(g)) grouped.set(g, []);
-    grouped.get(g).push(ch);
-  });
-
-  grouped.forEach((items, groupName) => {
-    const title = document.createElement('div');
-    title.className = 'group-title';
-    title.textContent = `${groupName} (${items.length})`;
-    channelListEl.appendChild(title);
-
-    items.forEach(ch => {
-      const row = document.createElement('div');
-      row.className = 'channel' + (activeChannel && activeChannel.id === ch.id ? ' active' : '');
-      row.onclick = () => playChannel(ch);
-
-      const left = document.createElement('div');
-      left.className = 'channel-left';
-
-      const badge = document.createElement('span');
-      badge.className = 'channel-badge';
-      badge.textContent = detectType(ch);
-
-      const name = document.createElement('span');
-      name.className = 'channel-name';
-      name.textContent = ch.name;
-
-      left.append(badge, name);
-
-      const actions = document.createElement('div');
-      actions.className = 'channel-actions';
-
-      const favBtn = document.createElement('button');
-      favBtn.className = 'icon-btn fav-btn' + (favorites.includes(ch.id) ? ' active' : '');
-      favBtn.title = 'Favorilere ekle/çıkar';
-      favBtn.textContent = favorites.includes(ch.id) ? '★' : '☆';
-      favBtn.onclick = (e) => {
-        e.stopPropagation();
-        toggleFavorite(ch.id);
-      };
-      actions.appendChild(favBtn);
-
-      if (ch.custom) {
-        const delBtn = document.createElement('button');
-        delBtn.className = 'icon-btn';
-        delBtn.title = 'Kanalı sil';
-        delBtn.textContent = '✕';
-        delBtn.onclick = (e) => {
-          e.stopPropagation();
-          deleteCustomChannel(ch.id);
-        };
-        actions.appendChild(delBtn);
-      }
-
-      row.append(left, actions);
-      channelListEl.appendChild(row);
-    });
-  });
-}
-
-function toggleFavorite(id) {
-  if (favorites.includes(id)) {
-    favorites = favorites.filter(x => x !== id);
-  } else {
-    favorites.push(id);
+  const grouped = {};
+  for (const ch of filtered) {
+    if (!grouped[ch.group]) grouped[ch.group] = [];
+    grouped[ch.group].push(ch);
   }
-  localStorage.setItem(STORAGE_FAVS, JSON.stringify(favorites));
-  renderChannels();
-}
 
-function handleM3UFile(e) {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    const parsed = parseM3U(String(reader.result || ''), file.name.replace(/\.[^.]+$/, '')).map((item, idx) => ({
-      ...item,
-      id: `file_${Date.now()}_${idx}`,
-      custom: true
-    }));
-    customChannels.push(...parsed);
-    localStorage.setItem(STORAGE_CUSTOM, JSON.stringify(customChannels));
-    renderGroupTabs();
-    renderChannels();
-  };
-  reader.readAsText(file);
-  e.target.value = '';
-}
-
-function addCustomChannel(e) {
-  e.preventDefault();
-  const name = document.getElementById('newName').value.trim();
-  const url = document.getElementById('newUrl').value.trim();
-  const group = document.getElementById('newGroup').value.trim() || 'Özel';
-  const type = document.getElementById('newType').value;
-
-  if (!name || !url) return;
-
-  const newCh = {
-    id: 'custom_' + Date.now(),
-    name,
-    url,
-    group,
-    type,
-    custom: true
-  };
-
-  customChannels.push(newCh);
-  localStorage.setItem(STORAGE_CUSTOM, JSON.stringify(customChannels));
-  e.target.reset();
-  document.getElementById('newGroup').value = 'Özel';
-
-  renderGroupTabs();
-  renderChannels();
-  playChannel(newCh);
-}
-
-function deleteCustomChannel(id) {
-  customChannels = customChannels.filter(ch => ch.id !== id);
-  localStorage.setItem(STORAGE_CUSTOM, JSON.stringify(customChannels));
-  if (activeChannel && activeChannel.id === id) {
-    activeChannel = null;
-    destroyPlayers();
-    emptyState.classList.remove('hidden');
-    extLinkBtn.classList.add('hidden');
-    document.getElementById('nowPlayingTitle').textContent = 'Kanal seçilmedi';
-    setStatus('Hazır');
+  let html = "";
+  for (const [groupName, items] of Object.entries(grouped)) {
+    html += `<div class="group-title">${escapeHtml(groupName)}</div>`;
+    for (const ch of items) {
+      const isPlaying = currentChannel && currentChannel.id === ch.id;
+      const isFav = favorites.has(ch.id);
+      html += `
+        <div class="channel ${isPlaying ? "active" : ""}" onclick="playChannel('${ch.id}')">
+          <div class="channel-left">
+            <span class="channel-badge">${ch.type.toUpperCase()}</span>
+            <span class="channel-name" title="${escapeHtml(ch.name)}">${escapeHtml(ch.name)}</span>
+          </div>
+          <div class="channel-actions">
+            <button class="icon-btn fav-btn ${isFav ? "active" : ""}" title="Favori" onclick="toggleFavorite(event, '${ch.id}')">★</button>
+            ${ch.isCustom ? `<button class="icon-btn" title="Sil" onclick="deleteCustomChannel(event, '${ch.id}')">✕</button>` : ""}
+          </div>
+        </div>
+      `;
+    }
   }
-  renderGroupTabs();
-  renderChannels();
+  listEl.innerHTML = html;
 }
 
-function destroyPlayers() {
+function playChannel(id) {
+  const ch = channels.find(c => c.id === id);
+  if (!ch) return;
+
+  currentChannel = ch;
+  renderChannels();
+
+  const video = document.getElementById("tvPlayer");
+  const frame = document.getElementById("embedFrame");
+  const empty = document.getElementById("emptyState");
+  const titleEl = document.getElementById("nowPlayingTitle");
+  const infoEl = document.getElementById("streamInfo");
+  const extBtn = document.getElementById("extLinkBtn");
+  const qualitySel = document.getElementById("qualitySelect");
+
+  empty.classList.add("hidden");
+  extBtn.classList.remove("hidden");
+  titleEl.textContent = `${ch.name} (${ch.group})`;
+  infoEl.textContent = `Kaynak: ${ch.url}`;
+
   if (hlsInstance) {
     hlsInstance.destroy();
     hlsInstance = null;
   }
-  player.pause();
-  player.removeAttribute('src');
-  player.load();
-  player.classList.add('hidden');
+  video.pause();
+  video.removeAttribute("src");
+  frame.src = "about:blank";
 
-  embedFrame.src = 'about:blank';
-  embedFrame.onload = null;
-  embedFrame.classList.add('hidden');
+  qualitySel.innerHTML = `<option value="-1">Kalite: Otomatik</option>`;
+  qualitySel.disabled = true;
 
-  qualitySelect.innerHTML = '<option value="-1">Kalite: Otomatik</option>';
-  qualitySelect.disabled = true;
-}
+  if (ch.type === "hls") {
+    frame.classList.add("hidden");
+    video.classList.remove("hidden");
+    setStatus("Bağlanıyor...", "");
 
-function playChannel(channel) {
-  activeChannel = channel;
-  renderChannels();
-  destroyPlayers();
-  emptyState.classList.add('hidden');
+    if (window.Hls && Hls.isSupported()) {
+      hlsInstance = new Hls({ enableWorker: true });
+      hlsInstance.loadSource(ch.url);
+      hlsInstance.attachMedia(video);
 
-  document.getElementById('nowPlayingTitle').textContent = `${channel.name} · ${channel.group}`;
-  document.getElementById('streamInfo').textContent = `Kaynak: ${channel.url}`;
-  extLinkBtn.classList.remove('hidden');
-  setStatus('Yükleniyor...');
+      hlsInstance.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
+        setStatus("Canlı (HLS)", "ok");
+        populateQualities(data.levels);
+        video.play().catch(() => {});
+      });
 
-  const mode = detectType(channel);
-
-  if (mode === 'iframe') {
-    embedFrame.src = channel.url;
-    embedFrame.classList.remove('hidden');
-    embedFrame.onload = () => setStatus('iFrame Aktif', 'ok');
-    return;
-  }
-
-  player.classList.remove('hidden');
-
-  if (window.Hls && Hls.isSupported()) {
-    hlsInstance = new Hls({
-      enableWorker: true,
-      lowLatencyMode: true
-    });
-
-    hlsInstance.loadSource(channel.url);
-    hlsInstance.attachMedia(player);
-
-    hlsInstance.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
-      populateQualities(data.levels);
-      player.play().catch(() => {});
-      setStatus('Canlı Yayında', 'ok');
-    });
-
-    hlsInstance.on(Hls.Events.ERROR, (_, data) => {
-      if (data.fatal) {
-        setStatus('HLS / CORS Hatası', 'err');
-      }
-    });
-  } else if (player.canPlayType('application/vnd.apple.mpegurl')) {
-    player.src = channel.url;
-    player.addEventListener('loadedmetadata', () => {
-      player.play().catch(() => {});
-      setStatus('Canlı Yayında', 'ok');
-    }, { once: true });
-    player.addEventListener('error', () => setStatus('Yayın Hatası', 'err'), { once: true });
+      hlsInstance.on(Hls.Events.ERROR, (_, data) => {
+        if (data.fatal) {
+          setStatus("Yayın Hatası / CORS", "err");
+        }
+      });
+    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+      video.src = ch.url;
+      video.addEventListener("loadedmetadata", () => {
+        setStatus("Canlı (Native)", "ok");
+        video.play().catch(() => {});
+      }, { once: true });
+    } else {
+      setStatus("Tarayıcı HLS desteklemiyor", "err");
+    }
   } else {
-    setStatus('HLS Desteklenmiyor', 'err');
-  }
-}
-
-function openExternal() {
-  if (activeChannel?.url) {
-    window.open(activeChannel.url, '_blank', 'noopener,noreferrer');
+    video.classList.add("hidden");
+    frame.classList.remove("hidden");
+    setStatus("Embed / Web", "ok");
+    frame.src = ch.url;
   }
 }
 
 function populateQualities(levels) {
-  qualitySelect.innerHTML = '<option value="-1">Kalite: Otomatik</option>';
-  if (!levels || levels.length <= 1) {
-    qualitySelect.disabled = true;
-    return;
-  }
+  const qualitySel = document.getElementById("qualitySelect");
+  if (!levels || levels.length <= 1) return;
+
+  qualitySel.disabled = false;
   levels.forEach((lvl, idx) => {
-    const opt = document.createElement('option');
+    const opt = document.createElement("option");
     opt.value = idx;
     opt.textContent = lvl.height ? `${lvl.height}p` : `Seviye ${idx + 1}`;
-    qualitySelect.appendChild(opt);
+    qualitySel.appendChild(opt);
   });
-  qualitySelect.disabled = false;
 }
 
 function changeQuality(levelIndex) {
@@ -1589,52 +1498,156 @@ function changeQuality(levelIndex) {
   }
 }
 
+function setStatus(text, state) {
+  const badge = document.getElementById("statusBadge");
+  badge.textContent = text;
+  badge.className = "status-pill" + (state ? ` ${state}` : "");
+}
+
+function toggleFavorite(e, id) {
+  e.stopPropagation();
+  if (favorites.has(id)) favorites.delete(id);
+  else favorites.add(id);
+
+  localStorage.setItem(STORAGE_KEYS.FAVS, JSON.stringify([...favorites]));
+  renderChannels();
+}
+
+function persistCustomChannels(newItems) {
+  const savedCustom = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM) || "[]");
+  const merged = [...newItems, ...savedCustom];
+  localStorage.setItem(STORAGE_KEYS.CUSTOM, JSON.stringify(merged));
+  channels = [...newItems, ...channels];
+}
+
+function addCustomChannel(e) {
+  e.preventDefault();
+  const name = document.getElementById("newName").value.trim();
+  const url = document.getElementById("newUrl").value.trim();
+  const group = document.getElementById("newGroup").value.trim() || "Özel";
+  const selectedType = document.getElementById("newType").value;
+
+  const type = selectedType === "auto" ? detectStreamType(url) : selectedType;
+  const newCh = {
+    id: "custom_" + Date.now(),
+    name,
+    url,
+    group,
+    type,
+    isCustom: true
+  };
+
+  persistCustomChannels([newCh]);
+  e.target.reset();
+  document.getElementById("newGroup").value = "Özel";
+  renderTabs();
+  renderChannels();
+  playChannel(newCh.id);
+}
+
+function addBulkChannels(e) {
+  e.preventDefault();
+  const input = document.getElementById("bulkM3UInput");
+  const parsed = parseM3U(input.value, true).map((ch, idx) => ({
+    ...ch,
+    id: "bulk_" + Date.now() + "_" + idx,
+    isCustom: true
+  }));
+
+  if (!parsed.length) {
+    alert("Geçerli kanal satırı bulunamadı.");
+    return;
+  }
+
+  persistCustomChannels(parsed);
+  input.value = "";
+  renderTabs();
+  renderChannels();
+}
+
+function deleteCustomChannel(e, id) {
+  e.stopPropagation();
+  const savedCustom = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM) || "[]").filter(c => c.id !== id);
+  localStorage.setItem(STORAGE_KEYS.CUSTOM, JSON.stringify(savedCustom));
+  channels = channels.filter(c => c.id !== id);
+  renderTabs();
+  renderChannels();
+}
+
+function handleM3UFile(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    const imported = parseM3U(String(reader.result || ""), true).map((ch, idx) => ({
+      ...ch,
+      id: "file_" + Date.now() + "_" + idx,
+      isCustom: true
+    }));
+    if (!imported.length) {
+      alert("Dosyada geçerli M3U akışı bulunamadı.");
+      return;
+    }
+    persistCustomChannels(imported);
+    renderTabs();
+    renderChannels();
+  };
+  reader.readAsText(file);
+}
+
 function toggleMute() {
-  player.muted = !player.muted;
+  const video = document.getElementById("tvPlayer");
+  if (!video.classList.contains("hidden")) {
+    video.muted = !video.muted;
+  }
 }
 
 function reloadCurrent() {
-  if (activeChannel) {
-    playChannel(activeChannel);
-  }
+  if (currentChannel) playChannel(currentChannel.id);
+}
+
+function openExternal() {
+  if (currentChannel) window.open(currentChannel.url, "_blank", "noopener,noreferrer");
 }
 
 function toggleFullscreen() {
-  const stage = document.getElementById('playerStage');
+  const stage = document.getElementById("playerStage");
   if (!document.fullscreenElement) {
     stage.requestFullscreen?.().catch(() => {});
   } else {
-    document.exitFullscreen?.().catch(() => {});
+    document.exitFullscreen?.();
   }
 }
 
-document.getElementById('searchInput').addEventListener('input', (e) => {
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[m]));
+}
+
+document.getElementById("searchInput").addEventListener("input", e => {
   searchQuery = e.target.value;
   renderChannels();
 });
 
-document.addEventListener('keydown', (e) => {
-  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+document.addEventListener("keydown", e => {
+  if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
 
-  const key = e.key.toLowerCase();
-  if (key === 'f') {
-    toggleFullscreen();
-  } else if (key === 'm') {
-    toggleMute();
-  } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-    const list = getAllChannels();
-    if (!list.length) return;
+  if (e.key.toLowerCase() === "f") toggleFullscreen();
+  if (e.key.toLowerCase() === "m") toggleMute();
+
+  if ((e.key === "ArrowDown" || e.key === "ArrowUp") && channels.length) {
     e.preventDefault();
-    const idx = activeChannel ? list.findIndex(c => c.id === activeChannel.id) : -1;
-    const nextIdx = e.key === 'ArrowDown'
-      ? (idx + 1) % list.length
-      : (idx - 1 + list.length) % list.length;
-    playChannel(list[nextIdx]);
+    const idx = currentChannel ? channels.findIndex(c => c.id === currentChannel.id) : -1;
+    const nextIdx = e.key === "ArrowDown"
+      ? (idx + 1) % channels.length
+      : (idx - 1 + channels.length) % channels.length;
+    playChannel(channels[nextIdx].id);
   }
 });
 
-renderGroupTabs();
-renderChannels();
+initApp();
 </script>
 </body>
 </html>
