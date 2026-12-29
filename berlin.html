@@ -1,954 +1,1470 @@
 <!DOCTYPE html>
-<html lang="tr" data-theme="dark">
+<html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Gazete Merkezi — 81 İl</title>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,600;0,700;1,300&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg: #0a0a0f;
-            --bg2: #111118;
-            --surface: rgba(255,255,255,0.05);
-            --surface2: rgba(255,255,255,0.08);
-            --border: rgba(255,255,255,0.10);
-            --border2: rgba(255,255,255,0.18);
-            --text: #f0f0f8;
-            --text2: rgba(240,240,248,0.55);
-            --accent: #e8c84a;
-            --accent2: #ff6b4a;
-            --accent3: #4af0c8;
-            --accent4: #a14af0;
-            --red: #ff4444;
-            --header-h: 130px;
-            --radius: 18px;
-            --radius-sm: 12px;
-        }
-        [data-theme="light"] {
-            --bg: #f0eff5;
-            --bg2: #e8e7ee;
-            --surface: rgba(255,255,255,0.7);
-            --surface2: rgba(255,255,255,0.9);
-            --border: rgba(0,0,0,0.08);
-            --border2: rgba(0,0,0,0.15);
-            --text: #0a0a14;
-            --text2: rgba(10,10,20,0.5);
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Canlı TV Pro — M3U & iFrame Oynatıcı</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<style>
+:root {
+  --bg-main: #0d0d12;
+  --bg-panel: #15151d;
+  --bg-card: #20202b;
+  --bg-card-hover: #2b2b3a;
+  --accent: #9b4dff;
+  --accent-glow: rgba(155, 77, 255, 0.35);
+  --text-main: #f4f4f8;
+  --text-muted: #9898b0;
+  --border: #2b2b38;
+  --success: #2ecc71;
+  --danger: #ff4d6d;
+}
 
-        *{margin:0;padding:0;box-sizing:border-box;}
-        html{scroll-behavior:smooth;}
-        body{
-            font-family:'DM Sans',sans-serif;
-            background:var(--bg);
-            color:var(--text);
-            overflow-x:hidden;
-            padding-top:var(--header-h);
-            min-height:100vh;
-        }
+* {
+  box-sizing: border-box;
+}
 
-        body::before{
-            content:'';
-            position:fixed;
-            inset:0;
-            background:
-                radial-gradient(ellipse 60% 40% at 20% 10%, rgba(232,200,74,0.06) 0%, transparent 60%),
-                radial-gradient(ellipse 50% 50% at 80% 80%, rgba(74,240,200,0.04) 0%, transparent 60%),
-                radial-gradient(ellipse 40% 60% at 60% 30%, rgba(255,107,74,0.03) 0%, transparent 60%);
-            pointer-events:none;
-            z-index:0;
-        }
+body {
+  margin: 0;
+  display: flex;
+  height: 100vh;
+  background: var(--bg-main);
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  color: var(--text-main);
+  overflow: hidden;
+}
 
-        /* ─── GİZLİ RADYO ALANI (IPHONE SES MOTORU) ─── */
-        #background-radio-engine {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 1px;
-            height: 1px;
-            opacity: 0.01;
-            pointer-events: none;
-            z-index: -9999;
-            border: none;
-        }
+/* Sol Panel */
+.sidebar {
+  width: 340px;
+  min-width: 280px;
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
 
-        .radio-status-btn {
-            background: linear-gradient(90deg, #ff4444, #cc2222) !important;
-            color: #fff !important;
-            font-size: 11px !important;
-            font-weight: bold;
-            padding: 6px 12px;
-            border-radius: 8px;
-            display: none;
-            align-items: center;
-            gap: 5px;
-            border: none;
-            cursor: pointer;
-        }
+.sidebar-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
 
-        /* ─── FIXED HEADER ─── */
-        .fixed-header{
-            position:fixed;top:0;left:0;right:0;
-            z-index:9999;
-            height:var(--header-h);
-            background:rgba(10,10,15,0.82);
-            backdrop-filter:blur(24px) saturate(180%);
-            -webkit-backdrop-filter:blur(24px) saturate(180%);
-            border-bottom:1px solid var(--border2);
-            padding: env(safe-area-inset-top,0) 20px 0;
-            display:flex;flex-direction:column;justify-content:center;gap:10px;
-            transition: height 0.2s ease, padding 0.2s ease;
-        }
-        [data-theme="light"] .fixed-header{background:rgba(240,239,245,0.88);}
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
 
-        /* BROWSER AÇIKKEN HEADER'I KÜÇÜLTEN SINIF */
-        .fixed-header.browser-active {
-            height: 45px;
-            padding: 0 10px;
-            justify-content: center;
-        }
-        .fixed-header.browser-active .header-top,
-        .fixed-header.browser-active div:nth-child(2) {
-            display: none !important; /* Gazete açıkken üstteki her şeyi gizle */
-        }
+.brand h1 {
+  font-size: 1.1rem;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 
-        .header-top{
-            display:flex;justify-content:space-between;align-items:center;
-        }
-        .brand{
-            display:flex;align-items:baseline;gap:10px;
-        }
-        .brand-title{
-            font-family:'Bebas Neue',sans-serif;
-            font-size:26px;letter-spacing:2px;
-            background:linear-gradient(90deg,var(--accent),var(--accent2));
-            -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-        }
-        .brand-sub{
-            font-size:10px;font-weight:600;letter-spacing:3px;
-            color:var(--text2);text-transform:uppercase;
-        }
+.live-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--danger);
+  box-shadow: 0 0 8px var(--danger);
+}
 
-        .header-controls{display:flex;align-items:center;gap:10px;}
+.search-box {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-main);
+  color: var(--text-main);
+  font-size: 0.88rem;
+  outline: none;
+}
 
-        .clock-box{text-align:right;}
-        #hdr-time{
-            font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;
-            color:var(--accent);line-height:1;
-        }
-        #hdr-date{font-size:10px;color:var(--text2);font-weight:600;letter-spacing:1px;text-transform:uppercase;}
+.search-box:focus {
+  border-color: var(--accent);
+}
 
-        .icon-btn{
-            width:40px;height:40px;border-radius:50%;
-            background:var(--surface2);
-            border:1px solid var(--border2);
-            display:flex;align-items:center;justify-content:center;
-            cursor:pointer;font-size:18px;
-            transition:all .2s;
-            color:var(--text);
-        }
-        .icon-btn:hover{background:var(--border2);transform:scale(1.08);}
-        .icon-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.group-tabs {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
 
-        .header-search{
-            position:relative;flex:1;max-width:340px;
-        }
-        .header-search input{
-            width:100%;
-            background:var(--surface);
-            border:1px solid var(--border2);
-            border-radius:10px;
-            padding:9px 12px 9px 36px;
-            font-size:13px;font-family:'DM Sans',sans-serif;
-            color:var(--text);outline:none;
-            transition:all .2s;
-        }
-        .header-search input:focus{border-color:var(--accent);background:var(--surface2);}
-        .header-search input::placeholder{color:var(--text2);}
-        .header-search .s-icon{
-            position:absolute;left:10px;top:50%;transform:translateY(-50%);
-            opacity:.5;pointer-events:none;
-        }
-        .header-search .s-icon svg{width:15px;height:15px;fill:none;stroke:var(--text);stroke-width:2;stroke-linecap:round;}
+.group-tabs::-webkit-scrollbar {
+  height: 4px;
+}
 
-        .close-bar{
-            display:none;
-            animation:slideDown .25s ease;
-            width: 100%;
-        }
-        @keyframes slideDown{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);}}
-        .close-bar button{
-            width:100%;padding:6px 12px;
-            background:linear-gradient(90deg,var(--red),#cc2222);
-            color:#fff;border:none;border-radius:8px;
-            font-weight:700;font-size:12px;letter-spacing:.5px;
-            cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;
-            transition:opacity .2s;
-        }
-        .close-bar button:active{opacity:.8;}
+.group-tabs::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
 
-        /* ─── MAIN LAYOUT ─── */
-        .container{
-            position:relative;z-index:1;
-            max-width:900px;margin:0 auto;
-            padding:24px 16px 40px;
-        }
+.tab-btn {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: 0.15s;
+}
 
-        .stats-row{
-            display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
-            margin-bottom:4px;
-            animation:fadeUp .3s ease both;
-        }
-        @media(max-width:500px){
-            .stats-row{grid-template-columns:repeat(2,1fr); gap:8px;}
-        }
-        .stat-card{
-            background:var(--surface);border:1px solid var(--border);
-            border-radius:var(--radius-sm);padding:14px 12px;text-align:center;
-        }
-        .stat-num{
-            font-family:'Bebas Neue',sans-serif;font-size:28px;
-            background:linear-gradient(90deg,var(--accent),var(--accent2));
-            -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-            line-height:1;
-        }
-        .stat-lbl{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text2);margin-top:3px;}
+.tab-btn.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  font-weight: 600;
+}
 
-        .section-head{
-            display:flex;align-items:center;gap:12px;
-            margin:28px 0 16px;
-            animation:fadeUp .4s ease both;
-        }
-        .section-head .pill{
-            font-family:'Bebas Neue',sans-serif;
-            font-size:11px;letter-spacing:3px;
-            padding:4px 10px;border-radius:20px;
-            background:var(--accent);color:#0a0a0f;
-        }
-        .section-head h2{
-            font-family:'Bebas Neue',sans-serif;
-            font-size:20px;letter-spacing:2px;color:var(--text);
-        }
-        .section-head .line{flex:1;height:1px;background:var(--border);}
+.channel-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 16px;
+}
 
-        .national-grid, .internet-grid{
-            display:grid;
-            grid-template-columns:repeat(4,1fr);
-            gap:12px;
-        }
-        @media(max-width:600px){
-            .national-grid, .internet-grid{grid-template-columns:repeat(2,1fr);}
-        }
+.group-title {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin: 12px 0 6px;
+}
 
-        /* ─── NEWSPAPER & RADIO CARD ─── */
-        .news-card{
-            position:relative;overflow:hidden;
-            border-radius:var(--radius);
-            padding:20px 12px 16px;
-            display:flex;flex-direction:column;align-items:center;gap:11px;
-            cursor:pointer;
-            border:1px solid var(--border);
-            background-size: cover;
-            background-position: center;
-            transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
-            animation:fadeUp .35s ease both;
-        }
-        .news-card::before{
-            content:'';
-            position:absolute;inset:0;
-            background: inherit;
-            filter: blur(10px);
-            opacity: 0.8;
-            z-index: 0;
-            transform: scale(1.1);
-        }
-        .news-card:hover{
-            transform:translateY(-4px) scale(1.02);
-            box-shadow:0 16px 40px rgba(0,0,0,0.4);
-            border-color:var(--border2);
-        }
-        .news-card:active{transform:scale(0.96);}
+.group-title:first-child {
+  margin-top: 2px;
+}
 
-        .card-logo{
-            width:52px;height:52px;
-            background:rgba(255,255,255,0.92);
-            border-radius:14px;
-            display:flex;align-items:center;justify-content:center;
-            font-size:22px;font-weight:900;
-            box-shadow:0 4px 14px rgba(0,0,0,0.25);
-            flex-shrink:0;overflow:hidden;
-            transition:transform .2s;
-            position:relative;z-index:1;
-        }
-        .news-card:hover .card-logo{transform:scale(1.08);}
+.channel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: var(--bg-card);
+  margin-bottom: 7px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: 0.15s;
+}
 
-        .card-name{
-            font-size:13px;font-weight:700;
-            color:#fff;text-align:center;
-            line-height:1.2;letter-spacing:.2px;
-            position:relative;z-index:1;
-            text-shadow:0 1px 4px rgba(0,0,0,0.4);
-        }
+.channel:hover {
+  background: var(--bg-card-hover);
+}
 
-        /* ─── MENÜ GÖRSELLERİ İÇİN BUZLU SAYDAM STİLLERİ ─── */
-        .hurriyet { background-image: linear-gradient(rgba(211, 47, 47, 0.7), rgba(139, 0, 0, 0.7)), url('https://w0.peakpx.com/wallpaper/521/119/HD-wallpaper-istanbul-atatturk-cultural-center-bosphorus-bridge-turkey.jpg'); }
-        .sozcu { background-image: linear-gradient(rgba(229, 57, 53, 0.7), rgba(183, 28, 28, 0.7)), url('https://w0.peakpx.com/wallpaper/931/949/HD-wallpaper-ankara-turkey-city-ataturk-mausoleum.jpg'); }
-        .milliyet { background-image: linear-gradient(rgba(21, 101, 192, 0.7), rgba(13, 43, 110, 0.7)), url('https://w0.peakpx.com/wallpaper/384/804/HD-wallpaper-izmir-turkey-seaside-night.jpg'); }
-        .sabah { background-image: linear-gradient(rgba(245, 124, 0, 0.7), rgba(191, 54, 12, 0.7)), url('https://w0.peakpx.com/wallpaper/1013/810/HD-wallpaper-antalya-turkey-coast.jpg'); }
-        .cumhuriyet { background-image: linear-gradient(rgba(158, 21, 21, 0.7), rgba(92, 0, 0, 0.7)), url('https://w0.peakpx.com/wallpaper/409/1013/HD-wallpaper-bursa-turkey-green-city.jpg'); }
-        .haberturk { background-image: linear-gradient(rgba(55, 71, 79, 0.7), rgba(13, 27, 42, 0.7)), url('https://w0.peakpx.com/wallpaper/841/550/HD-wallpaper-adana-turkey-night.jpg'); }
-        .posta { background-image: linear-gradient(rgba(230, 74, 25, 0.7), rgba(123, 28, 0, 0.7)), url('https://w0.peakpx.com/wallpaper/12/32/HD-wallpaper-gaziantep-turkey.jpg'); }
-        .turkiye { background-image: linear-gradient(rgba(194, 24, 91, 0.7), rgba(106, 15, 53, 0.7)), url('https://w0.peakpx.com/wallpaper/848/31/HD-wallpaper-konya-turkey-mosque.jpg'); }
-        .aksam { background-image: linear-gradient(rgba(2, 119, 189, 0.7), rgba(1, 52, 122, 0.7)), url('https://w0.peakpx.com/wallpaper/465/372/HD-wallpaper-kayseri-turkey.jpg'); }
-        .yenisafak { background-image: linear-gradient(rgba(46, 125, 50, 0.7), rgba(13, 59, 15, 0.7)), url('https://w0.peakpx.com/wallpaper/934/504/HD-wallpaper-diyarbakir-turkey.jpg'); }
-        .karar { background-image: linear-gradient(rgba(69, 90, 100, 0.7), rgba(28, 43, 51, 0.7)), url('https://w0.peakpx.com/wallpaper/97/993/HD-wallpaper-trabzon-turkey.jpg'); }
-        .birgun { background-image: linear-gradient(rgba(123, 31, 162, 0.7), rgba(61, 0, 96, 0.7)), url('https://w0.peakpx.com/wallpaper/842/72/HD-wallpaper-eskishir-turkey.jpg'); }
+.channel.active {
+  background: rgba(155, 77, 255, 0.18);
+  border-color: var(--accent);
+  box-shadow: 0 0 12px var(--accent-glow);
+}
 
-        .sondakika { background-image: linear-gradient(rgba(204, 0, 0, 0.7), rgba(122, 0, 0, 0.7)), url('https://w0.peakpx.com/wallpaper/32/630/HD-wallpaper-breaking-news-background.jpg'); }
-        .ensonhaber { background-image: linear-gradient(rgba(255, 61, 0, 0.7), rgba(178, 42, 0, 0.7)), url('https://w0.peakpx.com/wallpaper/13/466/HD-wallpaper-news-update.jpg'); }
-        .ntv { background-image: linear-gradient(rgba(0, 131, 143, 0.7), rgba(0, 86, 98, 0.7)), url('https://w0.peakpx.com/wallpaper/995/1012/HD-wallpaper-studio-background.jpg'); }
-        .cnnturk { background-image: linear-gradient(rgba(213, 0, 0, 0.7), rgba(142, 0, 0, 0.7)), url('https://w0.peakpx.com/wallpaper/995/1012/HD-wallpaper-studio-background.jpg'); }
-        .halktv { background-image: linear-gradient(rgba(2, 119, 189, 0.7), rgba(0, 86, 145, 0.7)), url('https://w0.peakpx.com/wallpaper/1012/995/HD-wallpaper-tv-studio.jpg'); }
-        .sozcutv { background-image: linear-gradient(rgba(229, 57, 53, 0.7), rgba(127, 0, 0, 0.7)), url('https://w0.peakpx.com/wallpaper/1012/995/HD-wallpaper-tv-studio.jpg'); }
-        .t24 { background-image: linear-gradient(rgba(33, 33, 33, 0.7), rgba(0, 0, 0, 0.7)), url('https://w0.peakpx.com/wallpaper/394/914/HD-wallpaper-binary-code-abstract.jpg'); }
-        .odatv { background-image: linear-gradient(rgba(255, 143, 0, 0.7), rgba(197, 96, 0, 0.7)), url('https://w0.peakpx.com/wallpaper/1018/148/HD-wallpaper-eye-abstract.jpg'); }
-        .internethbr { background-image: linear-gradient(rgba(40, 53, 147, 0.7), rgba(26, 35, 126, 0.7)), url('https://w0.peakpx.com/wallpaper/43/337/HD-wallpaper-internet-connections-abstract.jpg'); }
-        .gazeteduvar { background-image: linear-gradient(rgba(78, 52, 46, 0.7), rgba(55, 34, 30, 0.7)), url('https://w0.peakpx.com/wallpaper/52/1000/HD-wallpaper-brick-wall.jpg'); }
-        .indyturk { background-image: linear-gradient(rgba(55, 71, 79, 0.7), rgba(33, 39, 42, 0.7)), url('https://w0.peakpx.com/wallpaper/633/212/HD-wallpaper-microphone.jpg'); }
+.channel-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
 
-        .babaradyo {
-            background-image: linear-gradient(rgba(80, 17, 168, 0.7), rgba(31, 94, 194, 0.7)), url('https://w0.peakpx.com/wallpaper/511/987/HD-wallpaper-microphone-on-stage.jpg');
-            border: 2px solid var(--accent) !important;
-        }
+.channel-badge {
+  font-size: 0.65rem;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
 
-        .yerel-a { background-image: linear-gradient(rgba(0, 121, 107, 0.7), rgba(0, 53, 51, 0.7)), url('https://w0.peakpx.com/wallpaper/363/30/HD-wallpaper-cityscape-sunset-abstract.jpg'); }
-        .yerel-b { background-image: linear-gradient(rgba(230, 74, 25, 0.7), rgba(93, 26, 0, 0.7)), url('https://w0.peakpx.com/wallpaper/1004/249/HD-wallpaper-building-at-night.jpg'); }
-        .yerel-c { background-image: linear-gradient(rgba(94, 53, 177, 0.7), rgba(38, 13, 84, 0.7)), url('https://w0.peakpx.com/wallpaper/705/185/HD-wallpaper-city-lights-at-night.jpg'); }
-        .yerel-d { background-image: linear-gradient(rgba(21, 101, 192, 0.7), rgba(6, 35, 84, 0.7)), url('https://w0.peakpx.com/wallpaper/520/120/HD-wallpaper-skyscraper.jpg'); }
+.channel-name {
+  font-size: 0.88rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
-        .city-panel{
-            background:var(--surface);
-            border:1px solid var(--border2);
-            border-radius:var(--radius);
-            padding:20px;
-            animation:fadeUp .4s ease both;
-        }
-        .city-panel label{
-            font-size:11px;font-weight:700;letter-spacing:2px;
-            text-transform:uppercase;color:var(--accent);
-            display:block;margin-bottom:12px;
-        }
-        .city-select-wrap{position:relative;}
-        .city-select-wrap svg{
-            position:absolute;right:14px;top:50%;transform:translateY(-50%);
-            pointer-events:none;fill:none;stroke:var(--accent);stroke-width:2;
-            stroke-linecap:round;width:16px;height:16px;
-        }
-        .city-select{
-            width:100%;
-            background:var(--bg2);
-            border:2px solid var(--border2);
-            border-radius:var(--radius-sm);
-            padding:14px 44px 14px 16px;
-            font-size:16px;font-weight:600;font-family:'DM Sans',sans-serif;
-            color:var(--text);outline:none;
-            -webkit-appearance:none;appearance:none;
-            transition:border-color .2s;cursor:pointer;
-        }
-        .city-select:focus{border-color:var(--accent);}
-        .city-select option{background:var(--bg2);}
+.channel-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
 
-        .local-grid{
-            display:grid;grid-template-columns:repeat(2,1fr);gap:12px;
-            margin-top:14px;
-        }
-        @media(max-width:400px){.local-grid{grid-template-columns:1fr;}}
+.icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.95rem;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
 
-        .empty-state{
-            grid-column:span 2;text-align:center;
-            padding:32px 20px;font-size:13px;color:var(--text2);
-            font-style:italic;
-        }
-        .empty-state .e-icon{font-size:36px;display:block;margin-bottom:8px;opacity:.4;}
+.icon-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
 
-        .local-grid .news-card{padding:22px 14px 18px;}
-        .local-grid .card-logo{width:58px;height:58px;font-size:26px;border-radius:16px;}
-        .local-grid .card-name{font-size:14px;}
+.fav-btn.active {
+  color: #ffd166;
+}
 
-        #search-results{
-            display:none;
-            animation:fadeUp .3s ease both;
-        }
-        #search-results .results-count{
-            font-size:11px;font-weight:600;letter-spacing:1px;
-            text-transform:uppercase;color:var(--text2);
-            margin-bottom:12px;
-        }
-        #search-results .search-grid{
-            display:grid;grid-template-columns:repeat(2,1fr);gap:12px;
-        }
-        @media(min-width:500px){#search-results .search-grid{grid-template-columns:repeat(3,1fr);}}
+/* Alt Araçlar */
+.tools-box {
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  background: #121218;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 
-        /* BROWSER ALANI YENİDEN DÜZENLENDİ */
-        #browser-wrap{
-            display:none;
-            position:fixed;
-            top:45px; /* Üstteki buton alanı kadar boşluk bırakır, tam ekrana yakındır */
-            left:0;right:0;
-            bottom:0;z-index:9998;
-            background:var(--bg);
-            animation:fadeIn .2s ease;
-        }
-        @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
-        #news-iframe{
-            width:100%;height:100%;border:none;
-        }
+.tools-box details summary {
+  cursor: pointer;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  user-select: none;
+}
 
-        .ticker-wrap{
-            overflow:hidden;
-            background:var(--accent);
-            padding:6px 0;
-            position:relative;
-        }
-        .ticker-inner{
-            display:flex;white-space:nowrap;
-            animation:ticker 30s linear infinite;
-            will-change:transform;
-        }
-        .ticker-inner:hover{animation-play-state:paused;}
-        .ticker-item{
-            display:inline-flex;align-items:center;gap:10px;
-            padding:0 28px;font-size:11px;font-weight:700;
-            letter-spacing:1.5px;text-transform:uppercase;color:#0a0a0f;
-        }
-        .ticker-dot{width:4px;height:4px;border-radius:50%;background:#0a0a0f;opacity:.4;}
-        @keyframes ticker{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+.add-form {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 8px;
+}
 
-        @keyframes fadeUp{
-            from{opacity:0;transform:translateY(16px);}
-            to{opacity:1;transform:translateY(0);}
-        }
-        .stagger-1{animation-delay:.05s;}
-        .stagger-2{animation-delay:.10s;}
-        .stagger-3{animation-delay:.15s;}
-        .stagger-4{animation-delay:.20s;}
-        .stagger-5{animation-delay:.25s;}
-        .stagger-6{animation-delay:.30s;}
-        .stagger-7{animation-delay:.35s;}
-        .stagger-8{animation-delay:.40s;}
-        .stagger-9{animation-delay:.45s;}
-        .stagger-10{animation-delay:.50s;}
-        .stagger-11{animation-delay:.55s;}
-        .stagger-12{animation-delay:.60s;}
+.add-form input,
+.add-form select {
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-main);
+  color: var(--text-main);
+  font-size: 0.83rem;
+}
 
-        ::-webkit-scrollbar{width:5px;}
-        ::-webkit-scrollbar-track{background:transparent;}
-        ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:10px;}
+.btn-primary,
+.btn-secondary {
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
 
-        .no-results{
-            text-align:center;padding:40px 20px;color:var(--text2);
-            font-size:14px;
-        }
-    </style>
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-secondary {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  width: 100%;
+}
+
+.btn-secondary:hover {
+  background: var(--bg-card-hover);
+}
+
+/* Sağ Oynatıcı */
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
+  gap: 12px;
+  min-width: 0;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--bg-panel);
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+.now-playing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+#nowPlayingTitle {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-pill {
+  font-size: 0.74rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.status-pill.ok {
+  color: var(--success);
+  border: 1px solid rgba(46, 204, 113, 0.35);
+}
+
+.status-pill.err {
+  color: var(--danger);
+  border: 1px solid rgba(255, 77, 109, 0.35);
+}
+
+.controls-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ctrl-btn,
+.ctrl-select {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.ctrl-btn:hover {
+  background: var(--bg-card-hover);
+}
+
+.player-stage {
+  position: relative;
+  flex: 1;
+  background: #060609;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+}
+
+video,
+iframe.embed-frame {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: #000;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.empty-state {
+  text-align: center;
+  max-width: 460px;
+  padding: 24px;
+  color: var(--text-muted);
+}
+
+.empty-state h2 {
+  color: var(--text-main);
+  margin-top: 0;
+  font-size: 1.15rem;
+}
+
+.bottom-bar {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#streamInfo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 55%;
+}
+
+@media (max-width: 820px) {
+  body {
+    flex-direction: column;
+    overflow: auto;
+    height: auto;
+  }
+  .sidebar {
+    width: 100%;
+    height: 46vh;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .content {
+    height: 54vh;
+    padding: 12px;
+  }
+  #streamInfo {
+    max-width: 100%;
+  }
+}
+</style>
 </head>
 <body>
 
-<iframe id="background-radio-engine" src="" allow="autoplay"></iframe>
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="brand">
+      <h1><span class="live-dot"></span> Canlı TV Pro</h1>
+      <span id="channelCount" class="status-pill">0 kanal</span>
+    </div>
+    <input id="searchInput" class="search-box" type="text" placeholder="Kanal veya grup ara...">
+    <div id="groupTabs" class="group-tabs"></div>
+  </div>
 
-<header class="fixed-header" id="main-header">
-    <div class="header-top">
-        <div class="brand">
-            <span class="brand-title">GAZETEMERKEZİ</span>
-            <span class="brand-sub">81 İl & İnternet</span>
-        </div>
-        <div class="header-controls">
-            <button id="radio-stop-control" class="radio-status-btn" onclick="stopRadio()">
-                <span>🛑 Radyoyu Sustur</span>
-            </button>
-            <div class="clock-box">
-                <div id="hdr-time">00:00</div>
-                <div id="hdr-date">yükleniyor</div>
-            </div>
-            <button class="icon-btn" onclick="toggleTheme()" id="theme-btn" title="Tema">
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-            </button>
-        </div>
+  <div id="channelList" class="channel-list"></div>
+
+  <div class="tools-box">
+    <button class="btn-secondary" type="button" onclick="document.getElementById('m3uFileInput').click()">
+      .M3U / .M3U8 Dosyası Yükle
+    </button>
+    <input id="m3uFileInput" type="file" accept=".m3u,.m3u8,text/plain" class="hidden" onchange="handleM3UFile(event)">
+
+    <details>
+      <summary>+ Manuel Kanal Ekle (iFrame / HLS)</summary>
+      <form class="add-form" onsubmit="addCustomChannel(event)">
+        <input id="newName" type="text" placeholder="Kanal Adı" required>
+        <input id="newUrl" type="url" placeholder="https://..." required>
+        <input id="newGroup" type="text" placeholder="Grup (Örn: Özel)" value="Özel">
+        <select id="newType">
+          <option value="auto">Otomatik (.m3u8 / iFrame)</option>
+          <option value="iframe">iFrame / Embed</option>
+          <option value="hls">HLS (.m3u8)</option>
+        </select>
+        <button class="btn-primary" type="submit">Listeye Ekle</button>
+      </form>
+    </details>
+  </div>
+</aside>
+
+<main class="content">
+  <div class="top-bar">
+    <div class="now-playing">
+      <strong id="nowPlayingTitle">Kanal seçilmedi</strong>
+      <span id="statusBadge" class="status-pill">Hazır</span>
     </div>
 
-    <div style="display:flex;gap:10px;align-items:center;">
-        <div class="header-search" style="flex:1;">
-            <span class="s-icon">
-                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            </span>
-            <input type="text" id="search-input" placeholder="Gazete, kanal veya şehir ara…" oninput="handleSearch(this.value)" autocomplete="off">
-        </div>
-        <button class="icon-btn" onclick="scrollToLocal()" title="Yerel gazeteler">
-            <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
-        </button>
+    <div class="controls-bar">
+      <select id="qualitySelect" class="ctrl-select" onchange="changeQuality(this.value)" disabled>
+        <option value="-1">Kalite: Otomatik</option>
+      </select>
+      <button id="extLinkBtn" class="ctrl-btn hidden" onclick="openExternal()">Yeni Sekmede Aç</button>
+      <button class="ctrl-btn" onclick="toggleMute()">Ses Aç/Kapat</button>
+      <button class="ctrl-btn" onclick="reloadCurrent()">Yenile</button>
+      <button class="ctrl-btn" onclick="toggleFullscreen()">Tam Ekran</button>
+    </div>
+  </div>
+
+  <div id="playerStage" class="player-stage">
+    <div id="emptyState" class="empty-state">
+      <h2>Yayın Seçin</h2>
+      <p>Sol menüden kanal seçebilirsiniz. Web/embed bağlantılar <strong>iFrame</strong> içinde, <code>.m3u8</code> yayınlar dahili <strong>HLS</strong> oynatıcıda açılır.</p>
     </div>
 
-    <div class="close-bar" id="close-bar">
-        <button onclick="closeBrowser()">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            ANA EKRANA DÖN
-        </button>
-    </div>
-</header>
+    <video id="tvPlayer" controls autoplay playsinline class="hidden"></video>
+    <iframe
+      id="embedFrame"
+      class="embed-frame hidden"
+      allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+      allowfullscreen
+      referrerpolicy="no-referrer"
+    ></iframe>
+  </div>
 
-<div class="ticker-wrap">
-    <div class="ticker-inner" id="ticker">
-        <span class="ticker-item">🗞️ GAZETEMERKEZİ <span class="ticker-dot"></span></span>
-        <span class="ticker-item">12 ULUSAL GAZETE <span class="ticker-dot"></span></span>
-        <span class="ticker-item">İNTERNET HABER KANALLARI <span class="ticker-dot"></span></span>
-        <span class="ticker-item">81 İL YEREL GAZETE <span class="ticker-dot"></span></span>
-        <span class="ticker-item">BABA RADYO CANLI YAYIN <span class="ticker-dot"></span></span>
-    </div>
-</div>
+  <div class="bottom-bar">
+    <span>Kısayollar: <strong>F</strong> Tam Ekran • <strong>M</strong> Sessiz • <strong>↑ / ↓</strong> Kanal Değiştir</span>
+    <span id="streamInfo">Kaynak: —</span>
+  </div>
+</main>
 
-<div class="container">
+<script id="rawM3U" type="text/plain">
+#EXTINF:-1 group-title="ATOM WEB",Bein Sports 1
+https://www.atomsportv523.top/matches?id=bein-sports-1
+#EXTINF:-1 group-title="ATOM WEB",Bein Sports 2
+https://www.atomsportv523.top/matches?id=bein-sports-2
+#EXTINF:-1 group-title="ATOM WEB",Bein Sports 3
+https://www.atomsportv523.top/matches?id=bein-sports-3
+#EXTINF:-1 group-title="ATOM WEB",Bein Sports 4
+https://www.atomsportv523.top/matches?id=bein-sports-4
+#EXTINF:-1 group-title="ATOM WEB",Bein Sports 5
+https://www.atomsportv523.top/matches?id=bein-sports-5
+#EXTINF:-1 group-title="ATOM WEB",bein-sports-max-1
+https://www.atomsportv523.top/matches?id=bein-sports-max-1
+#EXTINF:-1 group-title="ATOM WEB",bein-sports-max-2
+https://www.atomsportv523.top/matches?id=bein-sports-max-2
+#EXTINF:-1 group-title="ATOM WEB",s-sport
+https://www.atomsportv523.top/matches?id=s-sport
+#EXTINF:-1 group-title="ATOM WEB",s-sport-2
+https://www.atomsportv523.top/matches?id=s-sport-2
+#EXTINF:-1 group-title="ATOM WEB",trt-spor
+https://www.atomsportv523.top/matches?id=trt-spor
+#EXTINF:-1 group-title="ATOM WEB",trt-1
+https://www.atomsportv523.top/matches?id=trt-1
+#EXTINF:-1 group-title="ATOM WEB",a-spor
+https://www.atomsportv523.top/matches?id=a-spor
+#EXTINF:-1 group-title="ATOM WEB",Bein Sports 1
+https://www.atomsportv523.top/matches?id=bein-sports-1
 
-    <div class="stats-row">
-        <div class="stat-card">
-            <div class="stat-num">12</div>
-            <div class="stat-lbl">Ulusal</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-num" id="total-internet">12</div>
-            <div class="stat-lbl">İnternet & Radyo</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-num">81</div>
-            <div class="stat-lbl">İl Kapsamı</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-num" id="total-local">—</div>
-            <div class="stat-lbl">Yerel</div>
-        </div>
-    </div>
+#EXTINF:-1 group-title="taraftarium24",BEIN SPORTS 1
+https://taraftarium24-244.top/matches?id=bein-sports-1
+#EXTINF:-1 group-title="taraftarium24",BEIN SPORTS 2
+https://taraftarium24-244.top/matches?id=bein-sports-2
+#EXTINF:-1 group-title="taraftarium24",BEIN SPORTS 3
+https://taraftarium24-244.top/matches?id=bein-sports-3
+#EXTINF:-1 group-title="taraftarium24",BEIN SPORTS 4
+https://taraftarium24-244.top/matches?id=bein-sports-4
+#EXTINF:-1 group-title="taraftarium24",BEIN SPORTS 5
+https://taraftarium24-244.top/matches?id=bein-sports-5
+#EXTINF:-1 group-title="taraftarium24",BEIN SPORTS MAX 1
+https://taraftarium24-244.top/matches?id=bein-sports-max-1
+#EXTINF:-1 group-title="taraftarium24",BEIN SPORTS MAX 2
+https://taraftarium24-244.top/matches?id=bein-sports-max-2
+#EXTINF:-1 group-title="taraftarium24",S SPORT
+https://taraftarium24-244.top/matches?id=s-sport
+#EXTINF:-1 group-title="taraftarium24",S SPORT 2
+https://taraftarium24-244.top/matches?id=s-sport-2
+#EXTINF:-1 group-title="taraftarium24",TRT SPOR
+https://taraftarium24-244.top/matches?id=trt-spor
+#EXTINF:-1 group-title="taraftarium24",TRT 1
+https://taraftarium24-244.top/matches?id=trt-1
+#EXTINF:-1 group-title="taraftarium24",A SPOR 
+https://taraftarium24-244.top/matches?id=a-spor
 
-    <div id="search-results">
-        <div class="results-count" id="results-count"></div>
-        <div class="search-grid" id="results-grid"></div>
-    </div>
+#EXTINF:-1 group-title="zbahis WEB",Bein Sports 1
+https://zbahistv67.com/channel?id=zirve
+#EXTINF:-1 group-title="zbahis WEB",Bein Sports 2
+https://zbahistv67.com/channel?id=b2
+#EXTINF:-1 group-title="zbahis WEB",Bein Sports 3
+https://zbahistv67.com/channel?id=b3
+#EXTINF:-1 group-title="zbahis WEB",Bein Sports 4
+https://zbahistv67.com/channel?id=b4
+#EXTINF:-1 group-title="zbahis WEB",Bein Sports 5
+https://zbahistv67.com/channel?id=b5
+#EXTINF:-1 group-title="zbahis WEB",Bein Sports Max 1
+https://zbahistv67.com/channel?id=bm1
+#EXTINF:-1 group-title="zbahis WEB",Bein Sports Max 2
+https://zbahistv67.com/channel?id=bm2
+#EXTINF:-1 group-title="zbahis WEB",S Sport
+https://zbahistv67.com/channel?id=ss
+#EXTINF:-1 group-title="zbahis WEB",S Sport 2
+https://zbahistv67.com/channel?id=ss2
+#EXTINF:-1 group-title="zbahis WEB",Tivibu Spor
+https://zbahistv67.com/channel?id=t0
+#EXTINF:-1 group-title="zbahis WEB",Tivibu Spor 1
+https://zbahistv67.com/channel?id=t1
+#EXTINF:-1 group-title="zbahis WEB",Tivibu Spor 2
+https://zbahistv67.com/channel?id=t2
+#EXTINF:-1 group-title="zbahis WEB",Tivibu Spor 3
+https://zbahistv67.com/channel?id=t3
+#EXTINF:-1 group-title="zbahis WEB",Tivibu Spor 4
+https://zbahistv67.com/channel?id=t4
+#EXTINF:-1 group-title="zbahis WEB",Smart Spor
+https://zbahistv67.com/channel?id=smatrs
+#EXTINF:-1 group-title="zbahis WEB",Smart Spor 2
+https://zbahistv67.com/channel?id=sms2
+#EXTINF:-1 group-title="zbahis WEB",Trt Spor
+https://zbahistv67.com/channel?id=trtspor
+#EXTINF:-1 group-title="zbahis WEB",Trt Spor Yıldız
+https://zbahistv67.com/channel?id=trtspor2
+#EXTINF:-1 group-title="zbahis WEB",Trt 1
+https://zbahistv67.com/channel?id=trt1
+#EXTINF:-1 group-title="zbahis WEB",Atv
+https://zbahistv67.com/channel?id=atv
+#EXTINF:-1 group-title="zbahis WEB",Tv 8
+https://zbahistv67.com/channel?id=tv8
+#EXTINF:-1 group-title="zbahis WEB",Tv 8,5
+https://zbahistv67.com/channel?id=tv85
+#EXTINF:-1 group-title="zbahis WEB",Tabii Spor
+https://zbahistv67.com/channel?id=ex7
+#EXTINF:-1 group-title="zbahis WEB",Tabii Spor 1
+https://zbahistv67.com/channel?id=ex1
+#EXTINF:-1 group-title="zbahis WEB",Tabii Spor 2
+https://zbahistv67.com/channel?id=ex2
+#EXTINF:-1 group-title="zbahis WEB",Tabii Spor 3
+https://zbahistv67.com/channel?id=ex3
+#EXTINF:-1 group-title="zbahis WEB",Tabii Spor 4
+https://zbahistv67.com/channel?id=ex4
+#EXTINF:-1 group-title="zbahis WEB",Tabii Spor 5
+https://zbahistv67.com/channel?id=ex5
+#EXTINF:-1 group-title="zbahis WEB",Tabii Spor 6
+https://zbahistv67.com/channel?id=ex6
+#EXTINF:-1 group-title="zbahis WEB",A Spor
+https://zbahistv67.com/channel?id=as
+#EXTINF:-1 group-title="zbahis WEB",Euro Sport 1
+https://zbahistv67.com/channel?id=eu1
+#EXTINF:-1 group-title="zbahis WEB",Euro Sport 2
+https://zbahistv67.com/channel.html?id=eu2
 
-    <div id="normal-content">
+#EXTINF:-1 group-title="FİXBET WEB",Bein Sports 1
+https://fixbettv84.com/channel?id=zirve
+#EXTINF:-1 group-title="FİXBET WEB",Bein Sports 2
+https://fixbettv84.com/channel?id=b2
+#EXTINF:-1 group-title="FİXBET WEB",Bein Sports 3
+https://fixbettv84.com/channel?id=b3
+#EXTINF:-1 group-title="FİXBET WEB",Bein Sports 4
+https://fixbettv84.com/channel?id=b4
+#EXTINF:-1 group-title="FİXBET WEB",Bein Sports 5
+https://fixbettv84.com/channel?id=b5
+#EXTINF:-1 group-title="FİXBET WEB",Bein Sports Max 1
+https://fixbettv84.com/channel?id=bm1
+#EXTINF:-1 group-title="FİXBET WEB",Bein Sports Max 2
+https://fixbettv84.com/channel?id=bm2
+#EXTINF:-1 group-title="FİXBET WEB",S Sport
+https://fixbettv84.com/channel?id=ss
+#EXTINF:-1 group-title="FİXBET WEB",S Sport 2
+https://fixbettv84.com/channel?id=ss2
+#EXTINF:-1 group-title="FİXBET WEB",Tivibu Spor
+https://fixbettv84.com/channel?id=t0
+#EXTINF:-1 group-title="FİXBET WEB",Tivibu Spor 1
+https://fixbettv84.com/channel?id=t1
+#EXTINF:-1 group-title="FİXBET WEB",Tivibu Spor 2
+https://fixbettv84.com/channel?id=t2
+#EXTINF:-1 group-title="FİXBET WEB",Tivibu Spor 3
+https://fixbettv84.com/channel?id=t3
+#EXTINF:-1 group-title="FİXBET WEB",Tivibu Spor 4
+https://fixbettv84.com/channel?id=t4
+#EXTINF:-1 group-title="FİXBET WEB",Smart Spor
+https://fixbettv84.com/channel?id=smatrs
+#EXTINF:-1 group-title="FİXBET WEB",Smart Spor 2
+https://fixbettv84.com/channel?id=sms2
+#EXTINF:-1 group-title="FİXBET WEB",Trt Spor
+https://fixbettv84.com/channel?id=trtspor
+#EXTINF:-1 group-title="FİXBET WEB",Trt Spor Yıldız
+https://fixbettv84.com/channel?id=trtspor2
+#EXTINF:-1 group-title="FİXBET WEB",Trt 1
+https://fixbettv84.com/channel?id=trt1
+#EXTINF:-1 group-title="FİXBET WEB",Atv
+https://fixbettv84.com/channel?id=atv
+#EXTINF:-1 group-title="FİXBET WEB",Tv 8
+https://fixbettv84.com/channel?id=tv8
+#EXTINF:-1 group-title="FİXBET WEB",Tv 8,5
+https://fixbettv84.com/channel?id=tv85
+#EXTINF:-1 group-title="FİXBET WEB",Tabii Spor
+https://fixbettv84.com/channel?id=ex7
+#EXTINF:-1 group-title="FİXBET WEB",Tabii Spor 1
+https://fixbettv84.com/channel?id=ex1
+#EXTINF:-1 group-title="FİXBET WEB",Tabii Spor 2
+https://fixbettv84.com/channel?id=ex2
+#EXTINF:-1 group-title="FİXBET WEB",Tabii Spor 3
+https://fixbettv84.com/channel?id=ex3
+#EXTINF:-1 group-title="FİXBET WEB",Tabii Spor 4
+https://fixbettv84.com/channel?id=ex4
+#EXTINF:-1 group-title="FİXBET WEB",Tabii Spor 5
+https://fixbettv84.com/channel?id=ex5
+#EXTINF:-1 group-title="FİXBET WEB",Tabii Spor 6
+https://fixbettv84.com/channel?id=ex6
+#EXTINF:-1 group-title="FİXBET WEB",A Spor
+https://fixbettv84.com/channel?id=as
+#EXTINF:-1 group-title="FİXBET WEB",Euro Sport 1
+https://fixbettv84.com/channel?id=eu1
+#EXTINF:-1 group-title="FİXBET WEB",Euro Sport 2
+https://fixbettv84.com/channel?id=eu2
 
-        <div class="section-head">
-            <span class="pill">ULUSAL</span>
-            <h2>En Çok Okunan 12 Gazete</h2>
-            <div class="line"></div>
-        </div>
+#EXTINF:-1 group-title="Selçuk",beIN Sports 1 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=selcukobs1
+#EXTINF:-1 group-title="Selçuk",beIN Sports 1 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=selcukbeinsports1
+#EXTINF:-1 group-title="Selçuk",beIN Sports 2 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=selcukbeinsports2
+#EXTINF:-1 group-title="Selçuk",beIN Sports 3 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=selcukbeinsports3
+#EXTINF:-1 group-title="Selçuk",beIN Sports 4 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=selcukbeinsports4
+#EXTINF:-1 group-title="Selçuk",beIN Sports 5 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=selcukbeinsports5
+#EXTINF:-1 group-title="Selçuk",beIN Sports Max 1 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=selcukbeinsportsmax1
+#EXTINF:-1 group-title="Selçuk",beIN Sports Max 2 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=selcukbeinsportsmax2
+#EXTINF:-1 group-title="Selçuk",S Sport 1 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=selcukssport
+#EXTINF:-1 group-title="Selçuk",S Sport 2 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=selcukssport2
+#EXTINF:-1 group-title="Selçuk",Smart Spor 1 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=selcuksmartspor
+#EXTINF:-1 group-title="Selçuk",Smart Spor 2 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=selcuksmartspor2
+#EXTINF:-1 group-title="Selçuk",Tivibu Spor 1 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktivibuspor1
+#EXTINF:-1 group-title="Selçuk",Tivibu Spor 2 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktivibuspor2
+#EXTINF:-1 group-title="Selçuk",Tivibu Spor 3 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktivibuspor3
+#EXTINF:-1 group-title="Selçuk",Tivibu Spor 4 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktivibuspor4
+#EXTINF:-1 group-title="Selçuk",S Sport Plus 1 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus1
+#EXTINF:-1 group-title="Selçuk",S Sport Plus 2 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus2
+#EXTINF:-1 group-title="Selçuk",S Sport Plus 3 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus3
+#EXTINF:-1 group-title="Selçuk",S Sport Plus 4 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus4
+#EXTINF:-1 group-title="Selçuk",S Sport Plus 5 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus5
+#EXTINF:-1 group-title="Selçuk",S Sport Plus 6 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus6
+#EXTINF:-1 group-title="Selçuk",S Sport Plus 7 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus7
+#EXTINF:-1 group-title="Selçuk",S Sport Plus 8 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus8
+#EXTINF:-1 group-title="Selçuk",S Sport Plus 9 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus9
+#EXTINF:-1 group-title="Selçuk",S Sport Plus 10 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=sssplus10
+#EXTINF:-1 group-title="Selçuk",Tabii Spor 1 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktabiispor1
+#EXTINF:-1 group-title="Selçuk",Tabii Spor 2 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktabiispor2
+#EXTINF:-1 group-title="Selçuk",Tabii Spor 3 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktabiispor3
+#EXTINF:-1 group-title="Selçuk",Tabii Spor 4 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktabiispor4
+#EXTINF:-1 group-title="Selçuk",Tabii Spor 5 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktabiispor5
+#EXTINF:-1 group-title="Selçuk",Tabii Spor 6 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktabiispor6
+#EXTINF:-1 group-title="Selçuk",Tabii Spor 7 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktabiispor7
+#EXTINF:-1 group-title="Selçuk",Tabii Spor 8 HD
+https://main.uxsyplayer6859599e6c.click/index.php?id=selcuktabiispor8
 
-        <div class="national-grid">
-            <div class="news-card hurriyet stagger-1" onclick="openNews('https://www.hurriyet.com.tr','Hürriyet')">
-                <div class="card-logo" style="color:#d32f2f;">📰</div>
-                <span class="card-name">Hürriyet</span>
-            </div>
-            <div class="news-card sozcu stagger-2" onclick="openNews('https://www.sozcu.com.tr','Sözcü')">
-                <div class="card-logo" style="color:#e53935;">📰</div>
-                <span class="card-name">Sözcü</span>
-            </div>
-            <div class="news-card milliyet stagger-3" onclick="openNews('https://www.milliyet.com.tr','Milliyet')">
-                <div class="card-logo" style="color:#1565c0;">📰</div>
-                <span class="card-name">Milliyet</span>
-            </div>
-            <div class="news-card sabah stagger-4" onclick="openNews('https://www.sabah.com.tr','Sabah')">
-                <div class="card-logo" style="color:#f57c00;">📰</div>
-                <span class="card-name">Sabah</span>
-            </div>
-            <div class="news-card cumhuriyet stagger-5" onclick="openNews('https://www.cumhuriyet.com.tr','Cumhuriyet')">
-                <div class="card-logo" style="color:#b71c1c;">📰</div>
-                <span class="card-name">Cumhuriyet</span>
-            </div>
-            <div class="news-card haberturk stagger-6" onclick="openNews('https://www.haberturk.com','Habertürk')">
-                <div class="card-logo" style="font-size:16px;font-weight:900;color:#1a237e;">HT</div>
-                <span class="card-name">Habertürk</span>
-            </div>
-            <div class="news-card posta stagger-7" onclick="openNews('https://www.posta.com.tr','Posta')">
-                <div class="card-logo" style="color:#e65100;">📰</div>
-                <span class="card-name">Posta</span>
-            </div>
-            <div class="news-card turkiye stagger-8" onclick="openNews('https://www.turkiyegazetesi.com.tr','Türkiye')">
-                <div class="card-logo" style="color:#c2185b;">📰</div>
-                <span class="card-name">Türkiye</span>
-            </div>
-            <div class="news-card aksam stagger-9" onclick="openNews('https://www.aksam.com.tr','Akşam')">
-                <div class="card-logo" style="color:#0277bd;">📰</div>
-                <span class="card-name">Akşam</span>
-            </div>
-            <div class="news-card yenisafak stagger-10" onclick="openNews('https://www.yenisafak.com','Yeni Şafak')">
-                <div class="card-logo" style="color:#2e7d32;">📰</div>
-                <span class="card-name">Yeni Şafak</span>
-            </div>
-            <div class="news-card karar stagger-11" onclick="openNews('https://www.karar.com','Karar')">
-                <div class="card-logo" style="font-size:24px;font-weight:900;color:#212121;">K</div>
-                <span class="card-name">Karar</span>
-            </div>
-            <div class="news-card birgun stagger-12" onclick="openNews('https://www.birgun.net','Birgün')">
-                <div class="card-logo" style="color:#7b1fa2;">📰</div>
-                <span class="card-name">Birgün</span>
-            </div>
-        </div>
+#EXTINF:-1 group-title="sporrtsonline",HD11 TURKISH
+https://sporrtsonline.top/channels/hd/hd11.php
+#EXTINF:-1 group-title="sporrtsonline",HD1 ENGLISH
+https://sporrtsonline.top/channels/hd/hd1.php
+#EXTINF:-1 group-title="sporrtsonline",HD2 ENGLISH
+https://sporrtsonline.top/channels/hd/hd2.php
+#EXTINF:-1 group-title="sporrtsonline",HD3 GREEK
+https://sporrtsonline.top/channels/hd/hd3.php
+#EXTINF:-1 group-title="sporrtsonline",HD4 FRENCH
+https://sporrtsonline.top/channels/hd/hd4.php
+#EXTINF:-1 group-title="sporrtsonline",HD5 BULGARIAN
+https://sporrtsonline.top/channels/hd/hd5.php
+#EXTINF:-1 group-title="sporrtsonline",HD6 SPANISH 
+https://sporrtsonline.top/channels/hd/hd6.php
+#EXTINF:-1 group-title="sporrtsonline",HD7 ITALIAN
+https://sporrtsonline.top/channels/hd/hd7.php
+#EXTINF:-1 group-title="sporrtsonline",HD8 ITALIAN
+https://sporrtsonline.top/channels/hd/hd8.php
+#EXTINF:-1 group-title="sporrtsonline",HD9 SERBIAN
+https://sporrtsonline.top/channels/hd/hd9.php
+#EXTINF:-1 group-title="sporrtsonline",HD10 SPANISH 
+https://sporrtsonline.top/channels/hd/hd10.php
+#EXTINF:-1 group-title="sporrtsonline",SPORT TV1
+https://sporrtsonline.top/channels/pt/sporttv1.php
+#EXTINF:-1 group-title="sporrtsonline",SPORT TV2
+https://sporrtsonline.top/channels/pt/sporttv2.php
+#EXTINF:-1 group-title="sporrtsonline",SPORT TV3
+https://sporrtsonline.top/channels/pt/sporttv3.php
+#EXTINF:-1 group-title="sporrtsonline",SPORT TV4
+https://sporrtsonline.top/channels/pt/sporttv4.php
+#EXTINF:-1 group-title="sporrtsonline",SPORT TV5
+https://sporrtsonline.top/channels/pt/sporttv5.php
+#EXTINF:-1 group-title="sporrtsonline",BR1 BRAZILIAN
+https://sporrtsonline.top/channels/bra/br1.php
+#EXTINF:-1 group-title="sporrtsonline",BR2 BRAZILIAN
+https://sporrtsonline.top/channels/bra/br2.php
+#EXTINF:-1 group-title="sporrtsonline",BR3 BRAZILIAN
+https://sporrtsonline.top/channels/bra/br3.php
+#EXTINF:-1 group-title="sporrtsonline",BR4 BRAZILIAN
+https://sporrtsonline.top/channels/bra/br4.php
+#EXTINF:-1 group-title="sporrtsonline",BR5 BRAZILIAN
+https://sporrtsonline.top/channels/bra/br5.php
+#EXTINF:-1 group-title="sporrtsonline",BR6 BRAZILIAN
+https://sporrtsonline.top/channels/bra/br6.php
+#EXTINF:-1 group-title="sporrtsonline",ELEVEN 1
+https://sporrtsonline.top/channels/pt/eleven1.php
+#EXTINF:-1 group-title="sporrtsonline",ELEVEN 2
+https://sporrtsonline.top/channels/pt/eleven2.php
+#EXTINF:-1 group-title="sporrtsonline",ELEVEN 3
+https://sporrtsonline.top/channels/pt/eleven3.php
 
-        <div class="section-head">
-            <span class="pill" style="background:var(--accent4); color:#fff;">İNTERNET & RADYO</span>
-            <h2>Popüler İnternet Kanalları & Canlı Radyo</h2>
-            <div class="line"></div>
-        </div>
+#EXTINF:-1 group-title="BETMATİK",BEIN SPORTS 1
+https://betmatiktv156.com/channel?id=zirve
+#EXTINF:-1 group-title="BETMATİK"BEIN SPORTS 2
+https://betmatiktv156.com/channel?id=b2
+#EXTINF:-1 group-title="BETMATİK"BEIN SPORTS 3
+https://betmatiktv156.com/channel?id=b3
+#EXTINF:-1 group-title="BETMATİK"BEIN SPORTS 4
+https://betmatiktv156.com/channel?id=b4
+#EXTINF:-1 group-title="BETMATİK"BEIN SPORTS 5
+https://betmatiktv156.com/channel?id=b5
+#EXTINF:-1 group-title="BETMATİK"BEIN SPORTS MAX 1
+https://betmatiktv156.com/channel?id=bm1
+#EXTINF:-1 group-title="BETMATİK"BEIN SPORTS MAX 2
+https://betmatiktv156.com/channel?id=bm2
+#EXTINF:-1 group-title="BETMATİK"S SPORT
+https://betmatiktv156.com/channel?id=ss
+#EXTINF:-1 group-title="BETMATİK"S SPORT 2
+https://betmatiktv156.com/channel?id=ss2
+#EXTINF:-1 group-title="BETMATİK"SMART SPOR
+https://betmatiktv156.com/channel?id=smarts
+#EXTINF:-1 group-title="BETMATİK"SMART SPOR 2
+https://betmatiktv156.com/channel?id=sms2
+#EXTINF:-1 group-title="BETMATİK"TIVIBU SPOR 1
+https://betmatiktv156.com/channel?id=t1
+#EXTINF:-1 group-title="BETMATİK"TIVIBU SPOR 2
+https://betmatiktv156.com/channel?id=t2
+#EXTINF:-1 group-title="BETMATİK"TIVIBU SPOR 3
+https://betmatiktv156.com/channel?id=t3
+#EXTINF:-1 group-title="BETMATİK"TIVIBU SPOR 4
+https://betmatiktv156.com/channel?id=t4
+#EXTINF:-1 group-title="BETMATİK"TRT SPOR
+https://betmatiktv156.com/channel?id=trtspor
+#EXTINF:-1 group-title="BETMATİK"TRT SPOR YILDIZ
+https://betmatiktv156.com/channel?id=trtspor2
+#EXTINF:-1 group-title="BETMATİK"TRT 1
+https://betmatiktv156.com/channel?id=trt1
+#EXTINF:-1 group-title="BETMATİK"A SPOR
+https://betmatiktv156.com/channel?id=as
+#EXTINF:-1 group-title="BETMATİK"ATV
+https://betmatiktv156.com/channel?id=atv
+#EXTINF:-1 group-title="BETMATİK"TV 8
+https://betmatiktv156.com/channel?id=tv8
+#EXTINF:-1 group-title="BETMATİK"TV 8,5
+https://betmatiktv156.com/channel?id=tv85
+#EXTINF:-1 group-title="BETMATİK"EURO SPORT 1
+https://betmatiktv156.com/channel?id=eu1
+#EXTINF:-1 group-title="BETMATİK"EURO SPORT 2
+https://betmatiktv156.com/channel?id=eu2
+#EXTINF:-1 group-title="BETMATİK"TABII SPOR
+https://betmatiktv156.com/channel?id=ex7
+#EXTINF:-1 group-title="BETMATİK"TABII SPOR 1
+https://betmatiktv156.com/channel?id=ex1
+#EXTINF:-1 group-title="BETMATİK"TABII SPOR 2
+https://betmatiktv156.com/channel?id=ex2
+#EXTINF:-1 group-title="BETMATİK"TABII SPOR 3
+https://betmatiktv156.com/channel?id=ex3
+#EXTINF:-1 group-title="BETMATİK"TABII SPOR 4
+https://betmatiktv156.com/channel?id=ex4
+#EXTINF:-1 group-title="BETMATİK"TABII SPOR 5
+https://betmatiktv156.com/channel?id=ex5
+#EXTINF:-1 group-title="BETMATİK"TABII SPOR 6
+https://betmatiktv156.com/channel?id=ex6
 
-        <div class="internet-grid">
-            <div class="news-card babaradyo stagger-1" onclick="startRadio()">
-                <div class="card-logo">📻</div>
-                <span class="card-name" style="color:var(--accent); font-weight:800;">Baba Radyo (Canlı)</span>
-            </div>
-            <div class="news-card sondakika stagger-2" onclick="openNews('https://www.sondakika.com','Son Dakika')">
-                <div class="card-logo">🚨</div>
-                <span class="card-name">Son Dakika</span>
-            </div>
-            <div class="news-card ensonhaber stagger-3" onclick="openNews('https://www.ensonhaber.com','Ensonhaber')">
-                <div class="card-logo" style="color:#ff3d00">🔥</div>
-                <span class="card-name">Ensonhaber</span>
-            </div>
-            <div class="news-card ntv stagger-4" onclick="openNews('https://www.ntv.com.tr','NTV Haber')">
-                <div class="card-logo" style="font-size:18px;font-weight:900;color:#00838f;">NTV</div>
-                <span class="card-name">NTV Haber</span>
-            </div>
-            <div class="news-card cnnturk stagger-5" onclick="openNews('https://www.cnnturk.com','CNN Türk')">
-                <div class="card-logo" style="font-size:16px;font-weight:900;color:#d50000;">CNN</div>
-                <span class="card-name">CNN Türk</span>
-            </div>
-            <div class="news-card halktv stagger-6" onclick="openNews('https://halktv.com.tr','Halk TV')">
-                <div class="card-logo" style="font-size:18px;font-weight:900;color:#0277bd;">HXT</div>
-                <span class="card-name">Halk TV</span>
-            </div>
-            <div class="news-card sozcutv stagger-7" onclick="openNews('https://www.tvsozcu.com.tr','Sözcü TV')">
-                <div class="card-logo" style="font-size:18px;font-weight:900;color:#e53935;">SZC</div>
-                <span class="card-name">Sözcü TV</span>
-            </div>
-            <div class="news-card t24 stagger-8" onclick="openNews('https://t24.com.tr','T24')">
-                <div class="card-logo" style="font-size:20px;font-weight:900;color:#212121;">T24</div>
-                <span class="card-name">T24</span>
-            </div>
-            <div class="news-card odatv stagger-9" onclick="openNews('https://www.odatv.com','OdaTV')">
-                <div class="card-logo">👁️</div>
-                <span class="card-name">OdaTV</span>
-            </div>
-            <div class="news-card internethbr stagger-10" onclick="openNews('https://www.internethaber.com','İnternet Haber')">
-                <div class="card-logo">🌐</div>
-                <span class="card-name">İnternet Haber</span>
-            </div>
-            <div class="news-card gazeteduvar stagger-11" onclick="openNews('https://www.gazeteduvar.com.tr','Gazete Duvar')">
-                <div class="card-logo">🧱</div>
-                <span class="card-name">Gazete Duvar</span>
-            </div>
-            <div class="news-card indyturk stagger-12" onclick="openNews('https://www.independentturkish.com','Independent Türkçe')">
-                <div class="card-logo" style="font-size:22px;font-weight:900;color:#37474f;">I</div>
-                <span class="card-name">Independent</span>
-            </div>
-        </div>
+#EXTINF:-1 group-title="PATRON",BEIN SPORTS 1
+https://patronhd10.cfd/ch.html?id=patron
+#EXTINF:-1 group-title="PATRON",BEIN SPORTS 1
+https://patronhd10.cfd/ch.html?id=zirve
+#EXTINF:-1 group-title="PATRON",BEIN SPORTS 2
+https://patronhd10.cfd/ch.html?id=b2
+#EXTINF:-1 group-title="PATRON",BEIN SPORTS 3
+https://patronhd10.cfd/ch.html?id=b3
+#EXTINF:-1 group-title="PATRON",BEIN SPORTS 4
+https://patronhd10.cfd/ch.html?id=b4
+#EXTINF:-1 group-title="PATRON",BEIN SPORTS 5
+https://patronhd10.cfd/ch.html?id=b5
+#EXTINF:-1 group-title="PATRON",BEIN SPORTS MAX 1
+https://patronhd10.cfd/ch.html?id=bm1
+#EXTINF:-1 group-title="PATRON",BEIN SPORTS MAX 2
+https://patronhd10.cfd/ch.html?id=bm2
+#EXTINF:-1 group-title="PATRON",S SPORT
+https://patronhd10.cfd/ch.html?id=ss
+#EXTINF:-1 group-title="PATRON",S SPORT 2
+https://patronhd10.cfd/ch.html?id=ss2
+#EXTINF:-1 group-title="PATRON",SMART SPOR
+https://patronhd10.cfd/ch.html?id=smarts
+#EXTINF:-1 group-title="PATRON",SMART SPOR 2
+https://patronhd10.cfd/ch.html?id=sms2
+#EXTINF:-1 group-title="PATRON",TIVIBU SPOR 1
+https://patronhd10.cfd/ch.html?id=t1
+#EXTINF:-1 group-title="PATRON",TIVIBU SPOR 2
+https://patronhd10.cfd/ch.html?id=t2
+#EXTINF:-1 group-title="PATRON",TIVIBU SPOR 3
+https://patronhd10.cfd/ch.html?id=t3
+#EXTINF:-1 group-title="PATRON",TIVIBU SPOR 4
+https://patronhd10.cfd/ch.html?id=t4
+#EXTINF:-1 group-title="PATRON",TRT SPOR
+https://patronhd10.cfd/ch.html?id=trtspor
+#EXTINF:-1 group-title="PATRON",TRT SPOR YILDIZ
+https://patronhd10.cfd/ch.html?id=trtspor2
+#EXTINF:-1 group-title="PATRON",TRT 1
+https://patronhd10.cfd/ch.html?id=trt1
+#EXTINF:-1 group-title="PATRON",A SPOR
+https://patronhd10.cfd/ch.html?id=as
+#EXTINF:-1 group-title="PATRON",ATV
+https://patronhd10.cfd/ch.html?id=atv
+#EXTINF:-1 group-title="PATRON",TV 8
+https://patronhd10.cfd/ch.html?id=tv8
+#EXTINF:-1 group-title="PATRON",TV 8,5
+https://patronhd10.cfd/ch.html?id=tv85
+#EXTINF:-1 group-title="PATRON",EURO SPORT 1
+https://patronhd10.cfd/ch.html?id=eu1
+#EXTINF:-1 group-title="PATRON",EURO SPORT 2
+https://patronhd10.cfd/ch.html?id=eu2
+#EXTINF:-1 group-title="PATRON",TABII SPOR
+https://patronhd10.cfd/ch.html?id=ex7
+#EXTINF:-1 group-title="PATRON",TABII SPOR 1
+https://patronhd10.cfd/ch.html?id=ex1
+#EXTINF:-1 group-title="PATRON",TABII SPOR 2
+https://patronhd10.cfd/ch.html?id=ex2
+#EXTINF:-1 group-title="PATRON",TABII SPOR 3
+https://patronhd10.cfd/ch.html?id=ex3
+#EXTINF:-1 group-title="PATRON",TABII SPOR 4
+https://patronhd10.cfd/ch.html?id=ex4
+#EXTINF:-1 group-title="PATRON",TABII SPOR 5
+https://patronhd10.cfd/ch.html?id=ex5
+#EXTINF:-1 group-title="PATRON",TABII SPOR 6
+https://patronhd10.cfd/ch.html?id=ex6
 
-        <div class="section-head" id="local-section">
-            <span class="pill" style="background:var(--accent3);color:#0a0a0f;">YEREL</span>
-            <h2>81 İl Yerel Gazeteler</h2>
-            <div class="line"></div>
-        </div>
-
-        <div class="city-panel">
-            <label>ŞEHİR SEÇİN</label>
-            <div class="city-select-wrap">
-                <select id="citySelect" class="city-select" onchange="handleCityChange(this.value)">
-                    <option value="">— Bir şehir seçin —</option>
-                </select>
-                <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-            </div>
-            <div id="local-grid" class="local-grid">
-                <div class="empty-state">
-                    <span class="e-icon">🗺️</span>
-                    Yukarıdan bir şehir seçerek yerel gazetelere ulaşın.
-                </div>
-            </div>
-        </div>
-
-    </div>
-</div>
-
-<div id="browser-wrap">
-    <iframe id="news-iframe" src="" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-top-navigation"></iframe>
-</div>
+#EXTINF:-1 group-title="CATCAST",Kemal Sunal 1
+https://catcast.tv/player/50433
+#EXTINF:-1 group-title="CATCAST",Kemal Sunal 2
+https://catcast.tv/player/50432
+#EXTINF:-1 group-title="CATCAST",Kemal Sunal 3
+https://catcast.tv/player/50563
+#EXTINF:-1 group-title="CATCAST",Kemal Sunal 4
+https://catcast.tv/player/48695
+#EXTINF:-1 group-title="CATCAST",Şener Şen
+https://catcast.tv/player/50564
+#EXTINF:-1 group-title="CATCAST",PREMIUM 1
+https://catcast.tv/player/50732
+#EXTINF:-1 group-title="CATCAST",PREMIUM 2
+https://catcast.tv/player/50740
+#EXTINF:-1 group-title="CATCAST",PREMIUM 3
+https://catcast.tv/player/50955
+#EXTINF:-1 group-title="CATCAST",PREMIUM 4
+https://catcast.tv/player/50960
+#EXTINF:-1 group-title="CATCAST",PREMIUM 5
+https://catcast.tv/player/50961
+#EXTINF:-1 group-title="CATCAST",PREMIUM 6
+https://catcast.tv/player/51036
+#EXTINF:-1 group-title="CATCAST",Action
+https://catcast.tv/player/50341
+#EXTINF:-1 group-title="CATCAST",Action 2
+https://catcast.tv/player/50534
+#EXTINF:-1 group-title="CATCAST",Action 3
+https://catcast.tv/player/50554
+#EXTINF:-1 group-title="CATCAST",ALICE 1
+https://catcast.tv/player/50675
+#EXTINF:-1 group-title="CATCAST",ALICE 2
+https://catcast.tv/player/50676
+#EXTINF:-1 group-title="CATCAST",ALICE 3
+https://catcast.tv/player/50677
+#EXTINF:-1 group-title="CATCAST",ANTONIO BANDERAS
+https://catcast.tv/player/50726
+#EXTINF:-1 group-title="CATCAST",BOYKA
+https://catcast.tv/player/50718
+#EXTINF:-1 group-title="CATCAST",BRUS LEE
+https://catcast.tv/player/50734
+#EXTINF:-1 group-title="CATCAST",CEHENNEM MELEKLERI
+https://catcast.tv/player/50678
+#EXTINF:-1 group-title="CATCAST",Hızlı ve Öfkeli 1
+https://catcast.tv/player/50715
+#EXTINF:-1 group-title="CATCAST",Hızlı ve Öfkeli 2
+https://catcast.tv/player/50716
+#EXTINF:-1 group-title="CATCAST",GODZILLA
+https://catcast.tv/player/50749
+#EXTINF:-1 group-title="CATCAST",ÖRUMCEK ADAM
+https://catcast.tv/player/50782
+#EXTINF:-1 group-title="CATCAST",IP MAN
+https://catcast.tv/player/50754
+#EXTINF:-1 group-title="CATCAST",JET LEE
+https://catcast.tv/player/50750
+#EXTINF:-1 group-title="CATCAST",John Wick
+https://catcast.tv/player/50520
+#EXTINF:-1 group-title="CATCAST",John Wick 2
+https://catcast.tv/player/50733
+#EXTINF:-1 group-title="CATCAST",MARVEL
+https://catcast.tv/player/50783
+#EXTINF:-1 group-title="CATCAST",MARVEL 2
+https://catcast.tv/player/50784
+#EXTINF:-1 group-title="CATCAST",MARVEL 3
+https://catcast.tv/player/50785
+#EXTINF:-1 group-title="CATCAST",MARVEL 4
+https://catcast.tv/player/50943
+#EXTINF:-1 group-title="CATCAST",MARVEL 5
+https://catcast.tv/player/50944
+#EXTINF:-1 group-title="CATCAST",MARVEL 6
+https://catcast.tv/player/50945
+#EXTINF:-1 group-title="CATCAST",MATRIX
+https://catcast.tv/player/50680
+#EXTINF:-1 group-title="CATCAST",MORTAL COMBAT
+https://catcast.tv/player/50722
+#EXTINF:-1 group-title="CATCAST",Ölüm Yarışı
+https://catcast.tv/player/50691
+#EXTINF:-1 group-title="CATCAST",RAMBO
+https://catcast.tv/player/50690
+#EXTINF:-1 group-title="CATCAST",ROCKY
+https://catcast.tv/player/50714
+#EXTINF:-1 group-title="CATCAST",Steven Seagal
+https://catcast.tv/player/50730
+#EXTINF:-1 group-title="CATCAST",TERMINATOR
+https://catcast.tv/player/50738
+#EXTINF:-1 group-title="CATCAST",TRANSFORMER 1
+https://catcast.tv/player/50723
+#EXTINF:-1 group-title="CATCAST",TRANSFORMER 2
+https://catcast.tv/player/50724
+#EXTINF:-1 group-title="CATCAST",Universal
+https://catcast.tv/player/50953
+#EXTINF:-1 group-title="CATCAST",VAN DAMME
+https://catcast.tv/player/50713
+#EXTINF:-1 group-title="CATCAST",VAN DAMME 2
+https://catcast.tv/player/50739
+#EXTINF:-1 group-title="CATCAST",BOLLYWOOD 2
+https://catcast.tv/player/50786
+#EXTINF:-1 group-title="CATCAST",YIRTICI 2
+https://catcast.tv/player/50948
+#EXTINF:-1 group-title="CATCAST",TURKIYE
+https://catcast.tv/player/50471
+#EXTINF:-1 group-title="CATCAST",Hint Filmleri
+https://catcast.tv/player/50392
+#EXTINF:-1 group-title="CATCAST",Hint Filmleri 2
+https://catcast.tv/player/50892
+#EXTINF:-1 group-title="CATCAST",Hint Filmleri 3
+https://catcast.tv/player/50893
+#EXTINF:-1 group-title="CATCAST",Hint Filmleri 4
+https://catcast.tv/player/50894
+#EXTINF:-1 group-title="CATCAST",Hint Filmleri 5
+https://catcast.tv/player/50895
+#EXTINF:-1 group-title="CATCAST",Hint Filmleri 6
+https://catcast.tv/player/50897
+#EXTINF:-1 group-title="CATCAST",AZFilm
+https://catcast.tv/player/50366
+#EXTINF:-1 group-title="CATCAST",AzFilm 2
+https://catcast.tv/player/50373
+#EXTINF:-1 group-title="CATCAST",Azerbaycan Film
+https://catcast.tv/player/50370
+#EXTINF:-1 group-title="CATCAST",Azerbaycan-2
+https://catcast.tv/player/50917
+#EXTINF:-1 group-title="CATCAST",Aze Dublaj 2
+https://catcast.tv/player/50881
+#EXTINF:-1 group-title="CATCAST",Aze Dublaj 3
+https://catcast.tv/player/50885
+#EXTINF:-1 group-title="CATCAST",Aze Dublaj 4
+https://catcast.tv/player/50889
+#EXTINF:-1 group-title="CATCAST",Aze Dublaj 5
+https://catcast.tv/player/50891
+#EXTINF:-1 group-title="CATCAST",Aze Dublaj 6
+https://catcast.tv/player/50923
+#EXTINF:-1 group-title="CATCAST",Aze Dublaj 7
+https://catcast.tv/player/50924
+#EXTINF:-1 group-title="CATCAST",Aze Dublaj 8
+https://catcast.tv/player/50926
+#EXTINF:-1 group-title="CATCAST",Aze Dublaj 9
+https://catcast.tv/player/50928
+#EXTINF:-1 group-title="CATCAST",Aze Dublaj 10
+https://catcast.tv/player/50929
+</script>
 
 <script>
-    const cityData = {
-        "Adana":[{n:"Adana Masası",u:"https://www.adanamasasi.com",i:"🍊"},{n:"Adana Ses",u:"https://www.adaneses.com",i:"📰"}],
-        "Adıyaman":[{n:"Adıyaman Güne Bakış",u:"https://www.adiyamangunebakis.com",i:"🗞️"}],
-        "Afyonkarahisar":[{n:"Afyon Postası",u:"https://www.afyonpostasi.com",i:"📰"}],
-        "Ağrı":[{n:"Ağrı Söz",u:"https://www.agrisoz.com",i:"🏔️"}],
-        "Aksaray":[{n:"Aksaray Haberci",u:"https://www.aksarayhaberci.com",i:"📰"}],
-        "Amasya":[{n:"Amasya Objektif",u:"https://www.amasyaobjektif.com",i:"👁️"}],
-        "Ankara":[{n:"Ankara Masası",u:"https://www.ankaramasasi.com",i:"🏛️"},{n:"Anayurt Gazetesi",u:"https://www.anayurtgazetesi.com",i:"🗞️"}],
-        "Antalya":[{n:"Antalya Körfez",u:"https://www.antalyakorfez.com",i:"🌊"},{n:"Akdeniz Manşet",u:"https://www.akdenizmanset.com.tr",i:"☀️"}],
-        "Ardahan":[{n:"Ardahan Haber",u:"https://www.ardahanhaber.com.tr",i:"🌲"}],
-        "Artvin":[{n:"Artvin Olay",u:"https://www.artvinolay.com",i:"🍁"}],
-        "Aydın":[{n:"Aydın Denge",u:"https://www.aydindenge.com.tr",i:"⚖️"},{n:"Aydın Hedef",u:"https://www.aydinhedef.com.tr",i:"🎯"}],
-        "Balıkesir":[{n:"Balıkesir Merhaba",u:"https://www.merhabahaber.com",i:"📰"}],
-        "Bartın":[{n:"Bartın Olay",u:"https://www.bartinolay.com",i:"🌊"}],
-        "Batman":[{n:"Batman Çağdaş",u:"https://www.batmancagdas.com",i:"🛢️"}],
-        "Bayburt":[{n:"Bayburt Postası",u:"https://www.bayburtpostasi.com.tr",i:"🏰"}],
-        "Bilecik":[{n:"Bilecik Olay",u:"https://www.bilecikolay.com",i:"🧱"}],
-        "Bingöl":[{n:"Bingöl Online",u:"https://www.bingolonline.com",i:"🏔️"}],
-        "Bitlis":[{n:"Bitlis Haber",u:"https://www.bitlishaber.com.tr",i:"🗻"}],
-        "Bolu":[{n:"Bolu Gündem",u:"https://www.bolugundem.com",i:"🌲"}],
-        "Burdur":[{n:"Burdur Web",u:"https://www.burdurweb.com",i:"🏛️"}],
-        "Bursa":[{n:"Bursa Hakimiyet",u:"https://www.bursahakimiyet.com.tr",i:"🟢"},{n:"Olay Gazetesi",u:"https://www.olay.com.tr",i:"🔶"}],
-        "Çanakkale":[{n:"Çanakkale Olay",u:"https://www.canakkaleolay.com",i:"🎖️"}],
-        "Çankırı":[{n:"Çankırı Haberci",u:"https://www.cankirihaberci.com",i:"🏹"}],
-        "Çorum":[{n:"Çorum Hakimiyet",u:"https://www.corumhakimiyet.net",i:"🥣"}],
-        "Denizli":[{n:"Denizli Haber",u:"https://www.denizlihaber.com",i:"🐓"}],
-        "Diyarbakır":[{n:"Amida Haber",u:"https://www.amidahaber.com",i:"🏰"},{n:"Güneydoğu Güncel",u:"https://www.guneydoguguncel.com",i:"🗞️"}],
-        "Düzce":[{n:"Düzce Öncü",u:"https://www.oncurtv.com",i:"📝"}],
-        "Edirne":[{n:"Edirne Hudut",u:"https://www.hudutgazetesi.com",i:"🕌"}],
-        "Elazığ":[{n:"Elazığ Son Haber",u:"https://www.elazigsonhaber.com",i:"🦅"}],
-        "Erzincan":[{n:"Erzincan Net",u:"https://www.erzincannet.com",i:"🏔️"}],
-        "Erzurum":[{n:"Erzurum Pusula",u:"https://www.gazetepusula.net",i:"❄️"}],
-        "Eskişehir":[{n:"Eskişehir Sakarya",u:"https://www.sakaryagazetesi.com.tr",i:"🚂"},{n:"222 Haber",u:"https://www.222haber.com",i:"⚡"}],
-        "Gaziantep":[{n:"Gaziantep 27",u:"https://www.gaziantep27.net",i:"📰"},{n:"Olay Medya",u:"https://www.olaymedya.com",i:"🔥"}],
-        "Giresun":[{n:"Giresun İleri",u:"https://www.giresunileri.com",i:"🍒"}],
-        "Gümüşhane":[{n:"Gümüşkoza",u:"https://www.gumuskoza.com.tr",i:"⛏️"}],
-        "Hakkari":[{n:"Hakkari Objektif",u:"https://www.hakkariobjektifhaber.com",i:"🏔️"}],
-        "Hatay":[{n:"Hatay Antakya",u:"https://www.antakyagazetesi.com",i:"🌿"}],
-        "Iğdır":[{n:"Yeşil Iğdır",u:"https://www.yesiligdir.com",i:"🍏"}],
-        "Isparta":[{n:"Isparta Bomba32",u:"https://www.bomba32.com",i:"🌹"}],
-        "İstanbul":[{n:"İstanbul Gazetesi",u:"https://www.istanbulgazetesi.com.tr",i:"🏙️"}],
-        "İzmir":[{n:"Yeni Asır",u:"https://www.yenasir.com.tr",i:"☀️"},{n:"Ege Telgraf",u:"https://www.egetelgraf.com",i:"⚓"}],
-        "Kahramanmaraş":[{n:"Maraş Merkez",u:"https://www.marasmerkezhaber.com",i:"🍦"}],
-        "Karabük":[{n:"Karabük Derin Haber",u:"https://www.karabukderinhaber.com",i:"🏗️"}],
-        "Karaman":[{n:"Karaman'dan",u:"https://www.karamandan.com",i:"🐑"}],
-        "Kars":[{n:"Kars Manşet",u:"https://www.karsmanset.com",i:"🏰"}],
-        "Kastamonu":[{n:"Kastamonu Güncel",u:"https://www.kastamonuguncel.com",i:"🌲"}],
-        "Kayseri":[{n:"Kayseri Olay",u:"https://www.kayseriolay.com",i:"🗻"},{n:"Kayseri Anadolu",u:"https://www.anadoluhaber.com.tr",i:"🗞️"}],
-        "Kırıkkale":[{n:"Kırıkkale İl Gazetesi",u:"https://www.ilgazetesi.com.tr",i:"🔧"}],
-        "Kırklareli":[{n:"Kırklareli Önadım",u:"https://www.onadim.com.tr",i:"🍇"}],
-        "Kırşehir":[{n:"Kırşehir Çiğdem",u:"https://www.kirsehircigdem.com",i:"🎻"}],
-        "Kilis":[{n:"Kilis Kent",u:"https://www.kiliskentgazetesi.com",i:"🍇"}],
-        "Kocaeli":[{n:"Kocaeli Özgür",u:"https://www.ozgurkocaeli.com.tr",i:"⚓"},{n:"Ses Kocaeli",u:"https://www.seskocaeli.com",i:"📣"}],
-        "Konya":[{n:"Konya Yeni Gün",u:"https://www.yenigunkonya.com",i:"🕌"},{n:"Pusula Haber",u:"https://www.pusulahaber.com.tr",i:"🧭"}],
-        "Kütahya":[{n:"Kütahya Ekspres",u:"https://www.kutahyaekspres.com",i:"🏺"}],
-        "Malatya":[{n:"Malatya Haber",u:"https://www.malatyahaber.com",i:"🍑"}],
-        "Manisa":[{n:"Manisa Haberleri",u:"https://www.manisahaberleri.com",i:"🍇"}],
-        "Mardin":[{n:"Mardin Life",u:"https://www.mardinlife.com",i:"🕌"}],
-        "Mersin":[{n:"Mersin Haber",u:"https://www.mersinhaber.com",i:"🌴"}],
-        "Muğla":[{n:"Muğla Hamle",u:"https://www.hamlegazetesi.com",i:"🌊"}],
-        "Muş":[{n:"Muş Ovası",u:"https://www.musovasigazetesi.com",i:"🪻"}],
-        "Nevşehir":[{n:"Nevşehir FİB Haber",u:"https://www.fibhaber.com",i:"🎈"}],
-        "Niğde":[{n:"Niğde Haber",u:"https://www.nigdehaber.com.tr",i:"🍏"}],
-        "Ordu":[{n:"Ordu Olay",u:"https://www.orduolay.com",i:"🌰"}],
-        "Osmaniye":[{n:"Osmaniye Hasret",u:"https://www.osmaniyehasret.com",i:"🥜"}],
-        "Rize":[{n:"Rize Takip",u:"https://www.rizetakip.com",i:"🌱"}],
-        "Sakarya":[{n:"Sakarya Yenihaber",u:"https://www.sakaryayenihaber.com",i:"🌾"},{n:"Medyabar",u:"https://www.medyabar.com",i:"🟢"}],
-        "Samsun":[{n:"Samsun Haber",u:"https://www.samsunhaber.com",i:"⚔️"}],
-        "Siirt":[{n:"Siirt Mücadele",u:"https://www.siirtmucadele.com",i:"🧄"}],
-        "Sinop":[{n:"Sinop Pusulası",u:"https://www.sinoppusulasi.com",i:"⚓"}],
-        "Sivas":[{n:"Sivas Hakikat",u:"https://www.sivashakikat.com",i:"🏰"}],
-        "Şanlıurfa":[{n:"Urfa Değişim",u:"https://www.urfadegisim.com",i:"🐟"},{n:"Sanliurfa.com",u:"https://www.sanliurfa.com",i:"🌶️"}],
-        "Şırnak":[{n:"Şırnak Haber",u:"https://www.sirnakhaber.com",i:"🏔️"}],
-        "Tekirdağ":[{n:"Tekirdağ Yeni Haber",u:"https://www.tekirdagyenihaber.com",i:"🌾"}],
-        "Tokat":[{n:"Tokat Hürsöz",u:"https://www.tokathursoz.com",i:"🍇"}],
-        "Trabzon":[{n:"61 Saat",u:"https://www.61saat.com",i:"🌊"},{n:"Trabzon Günebakış",u:"https://www.gunebakis.com.tr",i:"⚽"}],
-        "Tunceli":[{n:"Tunceli Emek",u:"https://www.tunceliemek.com.tr",i:"🏔️"}],
-        "Uşak":[{n:"Uşak Gündem",u:"https://www.usaktagundem.com",i:"⚡"},{n:"Uşak Olay",u:"https://www.usakolay.com",i:"📰"},{n:"Uşak Haber",u:"https://www.usakhaber.com",i:"📣"}],
-        "Van":[{n:"Van Sesi",u:"https://www.vansesigazetesi.com",i:"🐈"}],
-        "Yalova":[{n:"Yalova Hayat",u:"https://www.yalovahayat.com",i:"🌲"}],
-        "Yozgat":[{n:"Yozgat Çamlık",u:"https://www.yozgatcamlik.com",i:"🌲"}],
-        "Zonguldak":[{n:"Zonguldak Pusula",u:"https://www.pusulagazetesi.com.tr",i:"⛏️"}]
+const STORAGE_FAVS = 'canlitv_m3u_favs_v1';
+const STORAGE_CUSTOM = 'canlitv_m3u_custom_v1';
+
+function parseM3U(m3uText, sourceTag = 'M3U') {
+  const lines = m3uText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const items = [];
+  let pendingMeta = null;
+
+  for (const line of lines) {
+    if (line.startsWith('#EXTINF:')) {
+      const groupMatch = line.match(/group-title="([^"]*)"/i);
+      const commaIdx = line.indexOf(',');
+      const name = (commaIdx !== -1 ? line.slice(commaIdx + 1) : 'İsimsiz Kanal').trim();
+      const group = (groupMatch && groupMatch[1].trim()) ? groupMatch[1].trim() : sourceTag;
+      pendingMeta = { name, group };
+    } else if (!line.startsWith('#') && pendingMeta) {
+      items.push({
+        id: `${pendingMeta.group}__${pendingMeta.name}__${items.length}`,
+        name: pendingMeta.name,
+        group: pendingMeta.group,
+        url: line,
+        type: 'auto',
+        custom: false
+      });
+      pendingMeta = null;
+    }
+  }
+  return items;
+}
+
+const baseChannels = parseM3U(document.getElementById('rawM3U').textContent, 'Genel');
+let customChannels = JSON.parse(localStorage.getItem(STORAGE_CUSTOM) || '[]');
+let favorites = JSON.parse(localStorage.getItem(STORAGE_FAVS) || '[]');
+
+let currentFilter = 'all';
+let searchQuery = '';
+let activeChannel = null;
+let hlsInstance = null;
+
+const player = document.getElementById('tvPlayer');
+const embedFrame = document.getElementById('embedFrame');
+const emptyState = document.getElementById('emptyState');
+const channelListEl = document.getElementById('channelList');
+const groupTabsEl = document.getElementById('groupTabs');
+const qualitySelect = document.getElementById('qualitySelect');
+const extLinkBtn = document.getElementById('extLinkBtn');
+
+function getAllChannels() {
+  return [...baseChannels, ...customChannels];
+}
+
+function detectType(ch) {
+  if (ch.type && ch.type !== 'auto') return ch.type;
+  return ch.url.toLowerCase().includes('.m3u8') ? 'hls' : 'iframe';
+}
+
+function setStatus(text, state = '') {
+  const badge = document.getElementById('statusBadge');
+  badge.textContent = text;
+  badge.className = 'status-pill ' + state;
+}
+
+function renderGroupTabs() {
+  const all = getAllChannels();
+  const uniqueGroups = [...new Set(all.map(c => c.group || 'Genel'))];
+
+  const tabs = [
+    { key: 'all', label: 'Tümü' },
+    { key: 'fav', label: '★ Favoriler' },
+    ...uniqueGroups.map(g => ({ key: g, label: g }))
+  ];
+
+  groupTabsEl.innerHTML = '';
+  tabs.forEach(t => {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (currentFilter === t.key ? ' active' : '');
+    btn.textContent = t.label;
+    btn.onclick = () => {
+      currentFilter = t.key;
+      renderGroupTabs();
+      renderChannels();
     };
+    groupTabsEl.appendChild(btn);
+  });
+}
 
-    const nationalPapers = [
-        {n:"Hürriyet",u:"https://www.hurriyet.com.tr",i:"📰"},
-        {n:"Sözcü",u:"https://www.sozcu.com.tr",i:"📰"},
-        {n:"Milliyet",u:"https://www.milliyet.com.tr",i:"📰"},
-        {n:"Sabah",u:"https://www.sabah.com.tr",i:"📰"},
-        {n:"Cumhuriyet",u:"https://www.cumhuriyet.com.tr",i:"📰"},
-        {n:"Habertürk",u:"https://www.haberturk.com",i:"📰"},
-        {n:"Posta",u:"https://www.posta.com.tr",i:"📰"},
-        {n:"Türkiye",u:"https://www.turkiyegazetesi.com.tr",i:"📰"},
-        {n:"Akşam",u:"https://www.aksam.com.tr",i:"📰"},
-        {n:"Yeni Şafak",u:"https://www.yenisafak.com",i:"📰"},
-        {n:"Karar",u:"https://www.karar.com",i:"📰"},
-        {n:"Birgün",u:"https://www.birgun.net",i:"📰"}
-    ];
+function renderChannels() {
+  const all = getAllChannels();
+  const q = searchQuery.trim().toLowerCase();
 
-    const internetChannels = [
-        {n:"Baba Radyo",u:"https://www.babaradyo.com/?radio_player=1",i:"📻"},
-        {n:"Son Dakika",u:"https://www.sondakika.com",i:"🚨"},
-        {n:"Ensonhaber",u:"https://www.ensonhaber.com",i:"🔥"},
-        {n:"NTV Haber",u:"https://www.ntv.com.tr",i:"📺"},
-        {n:"CNN Türk",u:"https://www.cnnturk.com",i:"📺"},
-        {n:"Halk TV",u:"https://halktv.com.tr",i:"📺"},
-        {n:"Sözcü TV",u:"https://www.tvsozcu.com.tr",i:"📺"},
-        {n:"T24",u:"https://t24.com.tr",i:"💻"},
-        {n:"OdaTV",u:"https://www.odatv.com",i:"👁️"},
-        {n:"İnternet Haber",u:"https://www.internethaber.com",i:"🌐"},
-        {n:"Gazete Duvar",u:"https://www.gazeteduvar.com.tr",i:"🧱"},
-        {n:"Independent Türkçe",u:"https://www.independentturkish.com",i:"📰"}
-    ];
+  const filtered = all.filter(ch => {
+    const matchesSearch =
+      !q ||
+      ch.name.toLowerCase().includes(q) ||
+      (ch.group || '').toLowerCase().includes(q);
+    if (!matchesSearch) return false;
+    if (currentFilter === 'fav') return favorites.includes(ch.id);
+    if (currentFilter === 'all') return true;
+    return ch.group === currentFilter;
+  });
 
-    window.addEventListener('DOMContentLoaded', () => {
-        const sel = document.getElementById('citySelect');
-        Object.keys(cityData).sort((a,b)=>a.localeCompare(b,'tr')).forEach(city=>{
-            const o = document.createElement('option');
-            o.value = city; o.textContent = city;
-            sel.appendChild(o);
-        });
+  document.getElementById('channelCount').textContent = `${filtered.length} kanal`;
+  channelListEl.innerHTML = '';
 
-        document.getElementById('total-internet').textContent = internetChannels.length;
+  if (filtered.length === 0) {
+    channelListEl.innerHTML = '<div style="color:var(--text-muted);font-size:0.85rem;padding:12px 0;">Eşleşen kanal bulunamadı.</div>';
+    return;
+  }
 
-        let total = 0;
-        Object.values(cityData).forEach(arr=>total+=arr.length);
-        document.getElementById('total-local').textContent = total;
+  const grouped = new Map();
+  filtered.forEach(ch => {
+    const g = ch.group || 'Genel';
+    if (!grouped.has(g)) grouped.set(g, []);
+    grouped.get(g).push(ch);
+  });
 
-        updateClock();
-        setInterval(updateClock,1000);
+  grouped.forEach((items, groupName) => {
+    const title = document.createElement('div');
+    title.className = 'group-title';
+    title.textContent = `${groupName} (${items.length})`;
+    channelListEl.appendChild(title);
+
+    items.forEach(ch => {
+      const row = document.createElement('div');
+      row.className = 'channel' + (activeChannel && activeChannel.id === ch.id ? ' active' : '');
+      row.onclick = () => playChannel(ch);
+
+      const left = document.createElement('div');
+      left.className = 'channel-left';
+
+      const badge = document.createElement('span');
+      badge.className = 'channel-badge';
+      badge.textContent = detectType(ch);
+
+      const name = document.createElement('span');
+      name.className = 'channel-name';
+      name.textContent = ch.name;
+
+      left.append(badge, name);
+
+      const actions = document.createElement('div');
+      actions.className = 'channel-actions';
+
+      const favBtn = document.createElement('button');
+      favBtn.className = 'icon-btn fav-btn' + (favorites.includes(ch.id) ? ' active' : '');
+      favBtn.title = 'Favorilere ekle/çıkar';
+      favBtn.textContent = favorites.includes(ch.id) ? '★' : '☆';
+      favBtn.onclick = (e) => {
+        e.stopPropagation();
+        toggleFavorite(ch.id);
+      };
+      actions.appendChild(favBtn);
+
+      if (ch.custom) {
+        const delBtn = document.createElement('button');
+        delBtn.className = 'icon-btn';
+        delBtn.title = 'Kanalı sil';
+        delBtn.textContent = '✕';
+        delBtn.onclick = (e) => {
+          e.stopPropagation();
+          deleteCustomChannel(ch.id);
+        };
+        actions.appendChild(delBtn);
+      }
+
+      row.append(left, actions);
+      channelListEl.appendChild(row);
+    });
+  });
+}
+
+function toggleFavorite(id) {
+  if (favorites.includes(id)) {
+    favorites = favorites.filter(x => x !== id);
+  } else {
+    favorites.push(id);
+  }
+  localStorage.setItem(STORAGE_FAVS, JSON.stringify(favorites));
+  renderChannels();
+}
+
+function handleM3UFile(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const parsed = parseM3U(String(reader.result || ''), file.name.replace(/\.[^.]+$/, '')).map((item, idx) => ({
+      ...item,
+      id: `file_${Date.now()}_${idx}`,
+      custom: true
+    }));
+    customChannels.push(...parsed);
+    localStorage.setItem(STORAGE_CUSTOM, JSON.stringify(customChannels));
+    renderGroupTabs();
+    renderChannels();
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function addCustomChannel(e) {
+  e.preventDefault();
+  const name = document.getElementById('newName').value.trim();
+  const url = document.getElementById('newUrl').value.trim();
+  const group = document.getElementById('newGroup').value.trim() || 'Özel';
+  const type = document.getElementById('newType').value;
+
+  if (!name || !url) return;
+
+  const newCh = {
+    id: 'custom_' + Date.now(),
+    name,
+    url,
+    group,
+    type,
+    custom: true
+  };
+
+  customChannels.push(newCh);
+  localStorage.setItem(STORAGE_CUSTOM, JSON.stringify(customChannels));
+  e.target.reset();
+  document.getElementById('newGroup').value = 'Özel';
+
+  renderGroupTabs();
+  renderChannels();
+  playChannel(newCh);
+}
+
+function deleteCustomChannel(id) {
+  customChannels = customChannels.filter(ch => ch.id !== id);
+  localStorage.setItem(STORAGE_CUSTOM, JSON.stringify(customChannels));
+  if (activeChannel && activeChannel.id === id) {
+    activeChannel = null;
+    destroyPlayers();
+    emptyState.classList.remove('hidden');
+    extLinkBtn.classList.add('hidden');
+    document.getElementById('nowPlayingTitle').textContent = 'Kanal seçilmedi';
+    setStatus('Hazır');
+  }
+  renderGroupTabs();
+  renderChannels();
+}
+
+function destroyPlayers() {
+  if (hlsInstance) {
+    hlsInstance.destroy();
+    hlsInstance = null;
+  }
+  player.pause();
+  player.removeAttribute('src');
+  player.load();
+  player.classList.add('hidden');
+
+  embedFrame.src = 'about:blank';
+  embedFrame.onload = null;
+  embedFrame.classList.add('hidden');
+
+  qualitySelect.innerHTML = '<option value="-1">Kalite: Otomatik</option>';
+  qualitySelect.disabled = true;
+}
+
+function playChannel(channel) {
+  activeChannel = channel;
+  renderChannels();
+  destroyPlayers();
+  emptyState.classList.add('hidden');
+
+  document.getElementById('nowPlayingTitle').textContent = `${channel.name} · ${channel.group}`;
+  document.getElementById('streamInfo').textContent = `Kaynak: ${channel.url}`;
+  extLinkBtn.classList.remove('hidden');
+  setStatus('Yükleniyor...');
+
+  const mode = detectType(channel);
+
+  if (mode === 'iframe') {
+    embedFrame.src = channel.url;
+    embedFrame.classList.remove('hidden');
+    embedFrame.onload = () => setStatus('iFrame Aktif', 'ok');
+    return;
+  }
+
+  player.classList.remove('hidden');
+
+  if (window.Hls && Hls.isSupported()) {
+    hlsInstance = new Hls({
+      enableWorker: true,
+      lowLatencyMode: true
     });
 
-    function startRadio() {
-        const radioIframe = document.getElementById('background-radio-engine');
-        const stopBtn = document.getElementById('radio-stop-control');
-        radioIframe.src = "https://www.babaradyo.com/?radio_player=1";
-        stopBtn.style.display = "flex";
-    }
+    hlsInstance.loadSource(channel.url);
+    hlsInstance.attachMedia(player);
 
-    function stopRadio() {
-        const radioIframe = document.getElementById('background-radio-engine');
-        const stopBtn = document.getElementById('radio-stop-control');
-        radioIframe.src = "";
-        stopBtn.style.display = "none";
-    }
+    hlsInstance.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
+      populateQualities(data.levels);
+      player.play().catch(() => {});
+      setStatus('Canlı Yayında', 'ok');
+    });
 
-    function updateClock(){
-        const now = new Date();
-        document.getElementById('hdr-time').textContent =
-            now.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-        document.getElementById('hdr-date').textContent =
-            now.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
-    }
+    hlsInstance.on(Hls.Events.ERROR, (_, data) => {
+      if (data.fatal) {
+        setStatus('HLS / CORS Hatası', 'err');
+      }
+    });
+  } else if (player.canPlayType('application/vnd.apple.mpegurl')) {
+    player.src = channel.url;
+    player.addEventListener('loadedmetadata', () => {
+      player.play().catch(() => {});
+      setStatus('Canlı Yayında', 'ok');
+    }, { once: true });
+    player.addEventListener('error', () => setStatus('Yayın Hatası', 'err'), { once: true });
+  } else {
+    setStatus('HLS Desteklenmiyor', 'err');
+  }
+}
 
-    function toggleTheme(){
-        const html = document.documentElement;
-        const isDark = html.getAttribute('data-theme')==='dark';
-        html.setAttribute('data-theme', isDark?'light':'dark');
-        const btn = document.getElementById('theme-btn');
-        btn.innerHTML = isDark
-            ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>`
-            : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
-    }
+function openExternal() {
+  if (activeChannel?.url) {
+    window.open(activeChannel.url, '_blank', 'noopener,noreferrer');
+  }
+}
 
-    function handleCityChange(city){
-        const grid = document.getElementById('local-grid');
-        if(!city){
-            grid.innerHTML = '<div class="empty-state"><span class="e-icon">🗺️</span>Yukarıdan bir şehir seçerek yerel gazetelere ulaşın.</div>';
-            return;
-        }
-        grid.innerHTML='';
-        const colors=['yerel-a','yerel-b','yerel-c','yerel-d'];
-        cityData[city].forEach((p,i)=>{
-            const card = document.createElement('div');
-            card.className = `news-card ${colors[i%4]}`;
-            card.style.animationDelay = (i*0.07)+'s';
-            card.style.animation = 'fadeUp .35s ease both';
-            card.onclick = ()=>openNews(p.u, p.n);
-            card.innerHTML = `<div class="card-logo">${p.i}</div><span class="card-name">${p.n}</span>`;
-            grid.appendChild(card);
-        });
-    }
+function populateQualities(levels) {
+  qualitySelect.innerHTML = '<option value="-1">Kalite: Otomatik</option>';
+  if (!levels || levels.length <= 1) {
+    qualitySelect.disabled = true;
+    return;
+  }
+  levels.forEach((lvl, idx) => {
+    const opt = document.createElement('option');
+    opt.value = idx;
+    opt.textContent = lvl.height ? `${lvl.height}p` : `Seviye ${idx + 1}`;
+    qualitySelect.appendChild(opt);
+  });
+  qualitySelect.disabled = false;
+}
 
-    function handleSearch(q){
-        const sr = document.getElementById('search-results');
-        const nc = document.getElementById('normal-content');
-        const grid = document.getElementById('results-grid');
-        const count = document.getElementById('results-count');
+function changeQuality(levelIndex) {
+  if (hlsInstance) {
+    hlsInstance.currentLevel = Number(levelIndex);
+  }
+}
 
-        if(!q.trim()){
-            sr.style.display='none';
-            nc.style.display='block';
-            return;
-        }
-        sr.style.display='block';
-        nc.style.display='none';
-        grid.innerHTML='';
+function toggleMute() {
+  player.muted = !player.muted;
+}
 
-        const term = q.toLowerCase().replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s')
-            .replace(/ı/g,'i').replace(/ö/g,'o').replace(/ç/g,'c');
+function reloadCurrent() {
+  if (activeChannel) {
+    playChannel(activeChannel);
+  }
+}
 
-        let results=[];
+function toggleFullscreen() {
+  const stage = document.getElementById('playerStage');
+  if (!document.fullscreenElement) {
+    stage.requestFullscreen?.().catch(() => {});
+  } else {
+    document.exitFullscreen?.().catch(() => {});
+  }
+}
 
-        nationalPapers.forEach(p=>{
-            const t = p.n.toLowerCase().replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s')
-                .replace(/ı/g,'i').replace(/ö/g,'o').replace(/ç/g,'c');
-            if(t.includes(term)) results.push({...p, tag:'Ulusal'});
-        });
+document.getElementById('searchInput').addEventListener('input', (e) => {
+  searchQuery = e.target.value;
+  renderChannels();
+});
 
-        internetChannels.forEach(p=>{
-            const t = p.n.toLowerCase().replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s')
-                .replace(/ı/g,'i').replace(/ö/g,'o').replace(/ç/g,'c');
-            if(t.includes(term)) results.push({...p, tag:'İnternet'});
-        });
+document.addEventListener('keydown', (e) => {
+  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
 
-        Object.entries(cityData).forEach(([city,papers])=>{
-            const ct = city.toLowerCase().replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s')
-                .replace(/ı/g,'i').replace(/ö/g,'o').replace(/ç/g,'c');
-            papers.forEach(p=>{
-                const pt = p.n.toLowerCase().replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s')
-                    .replace(/ı/g,'i').replace(/ö/g,'o').replace(/ç/g,'c');
-                if(ct.includes(term)||pt.includes(term)) results.push({n:p.n,u:p.u,i:p.i,tag:city});
-            });
-        });
+  const key = e.key.toLowerCase();
+  if (key === 'f') {
+    toggleFullscreen();
+  } else if (key === 'm') {
+    toggleMute();
+  } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    const list = getAllChannels();
+    if (!list.length) return;
+    e.preventDefault();
+    const idx = activeChannel ? list.findIndex(c => c.id === activeChannel.id) : -1;
+    const nextIdx = e.key === 'ArrowDown'
+      ? (idx + 1) % list.length
+      : (idx - 1 + list.length) % list.length;
+    playChannel(list[nextIdx]);
+  }
+});
 
-        if(results.length===0){
-            grid.innerHTML = `<div class="no-results" style="grid-column:span 3">Sonuç bulunamadı 😔</div>`;
-            count.textContent='0 sonuç';
-            return;
-        }
-        count.textContent = results.length+' sonuç bulundu';
-        const colors=['yerel-a','yerel-b','yerel-c','yerel-d','hurriyet','sozcu','milliyet','aksam'];
-        results.forEach((p,i)=>{
-            const card = document.createElement('div');
-            card.className = `news-card ${colors[i%8]}`;
-            card.style.animationDelay=(i*0.05)+'s';
-            card.style.animation='fadeUp .3s ease both';
-
-            if(p.n === "Baba Radyo") {
-                card.onclick = () => startRadio();
-            } else {
-                card.onclick = () => openNews(p.u,p.n);
-            }
-
-            card.innerHTML = `
-                <div class="card-logo">${p.i}</div>
-                <span class="card-name">${p.n}</span>
-                <span style="font-size:10px;opacity:.7;font-weight:600;letter-spacing:1px;text-transform:uppercase;">${p.tag}</span>`;
-            grid.appendChild(card);
-        });
-    }
-
-    /* DİNAMİK HEADER KÜÇÜLTME FONKSİYONLARI */
-    function openNews(url, title){
-        document.getElementById('news-iframe').src = url;
-        document.getElementById('browser-wrap').style.display = 'block';
-        document.getElementById('close-bar').style.display = 'block';
-        document.getElementById('main-header').classList.add('browser-active'); // Üst paneli küçült
-        document.body.style.overflow = 'hidden';
-    }
-
-    function closeBrowser(){
-        document.getElementById('news-iframe').src = '';
-        document.getElementById('browser-wrap').style.display = 'none';
-        document.getElementById('close-bar').style.display = 'none';
-        document.getElementById('main-header').classList.remove('browser-active'); // Üst paneli eski haline getir
-        document.body.style.overflow = '';
-    }
-
-    function scrollToLocal(){
-        document.getElementById('local-section').scrollIntoView({behavior:'smooth'});
-    }
+renderGroupTabs();
+renderChannels();
 </script>
 </body>
 </html>
-
